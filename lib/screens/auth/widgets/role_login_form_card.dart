@@ -190,6 +190,8 @@ class _RoleLoginFormCardState extends State<RoleLoginFormCard> {
             TextFormField(
               controller: _userIdController,
               textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.username, AutofillHints.email],
+              keyboardType: TextInputType.emailAddress,
               style: TextStyle(color: textColor, fontSize: isMobile ? 13.5 : 14),
               decoration: InputDecoration(
                 hintText: 'User ID / Email',
@@ -213,6 +215,8 @@ class _RoleLoginFormCardState extends State<RoleLoginFormCard> {
               controller: _passwordController,
               obscureText: _obscurePassword,
               textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.password],
+              keyboardType: TextInputType.visiblePassword,
               style: TextStyle(color: textColor, fontSize: isMobile ? 13.5 : 14),
               onFieldSubmitted: (_) => _submit(),
               decoration: InputDecoration(
@@ -363,6 +367,7 @@ class _RoleLoginFormCardState extends State<RoleLoginFormCard> {
             ],
           ],
         ),
+      ),
       ),
     );
   }
