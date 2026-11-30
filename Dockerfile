@@ -22,17 +22,6 @@ RUN set -eux; \
 # Copy the rest of the project
 COPY . .
 
-# Install font tooling and system fonts needed for Flutter font subsetting
-RUN set -eux; \
-    if command -v apt-get >/dev/null 2>&1; then \
-    apt-get update && apt-get install -y --no-install-recommends \
-    fontconfig libfreetype6 libharfbuzz0b fonts-dejavu-core python3 python3-pip && rm -rf /var/lib/apt/lists/*; \
-    pip3 install --no-cache-dir fonttools; \
-    elif command -v apk >/dev/null 2>&1; then \
-    apk add --no-cache fontconfig freetype harfbuzz ttf-dejavu python3 py3-pip; \
-    pip3 install --no-cache-dir fonttools; \
-    fi
-
 # Build the web release (ensure .env exists for pubspec asset bundling)
 RUN test -f .env || touch .env && flutter build web --release --no-tree-shake-icons
 
