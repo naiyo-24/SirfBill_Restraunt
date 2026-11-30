@@ -226,13 +226,34 @@ class _PendingQrOrdersDialogState extends State<PendingQrOrdersDialog> {
                                     final iname = ln['item_name']?.toString() ?? 'Item';
                                     final iqty = ln['quantity']?.toString() ?? '1';
                                     final itot = double.tryParse((ln['line_total'] ?? 0).toString()) ?? 0.0;
+                                    final rawMods = (ln['modifiers'] is List) ? (ln['modifiers'] as List) : [];
+                                    final modNames = rawMods.map((m) => m['name']?.toString() ?? '').where((s) => s.isNotEmpty).join(', ');
+
                                     return Padding(
                                       padding: const EdgeInsets.symmetric(vertical: 2.5),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text('$iqty x $iname', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500)),
-                                          Text('₹${itot.toStringAsFixed(0)}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  '$iqty x $iname',
+                                                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                              Text('₹${itot.toStringAsFixed(0)}', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                                            ],
+                                          ),
+                                          if (modNames.isNotEmpty) ...[
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              '+ $modNames',
+                                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF10B981)),
+                                            ),
+                                          ],
                                         ],
                                       ),
                                     );
