@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import '../models/customer_cart_item.dart';
 
 class CustomerCartSheet extends StatefulWidget {
   final Map<String, dynamic> tableInfo;
-  final Map<String, int> cart;
-  final List<Map<String, dynamic>> menuItems;
+  final List<CustomerCartItem> cartItems;
   final String? initialCustomerName;
   final String? initialCustomerPhone;
-  final ValueChanged<Map<String, int>> onCartUpdated;
+  final ValueChanged<List<CustomerCartItem>> onCartUpdated;
   final Future<void> Function({
     required String customerName,
     required String customerPhone,
@@ -16,8 +16,7 @@ class CustomerCartSheet extends StatefulWidget {
   const CustomerCartSheet({
     super.key,
     required this.tableInfo,
-    required this.cart,
-    required this.menuItems,
+    required this.cartItems,
     this.initialCustomerName,
     this.initialCustomerPhone,
     required this.onCartUpdated,
@@ -27,11 +26,10 @@ class CustomerCartSheet extends StatefulWidget {
   static void show(
     BuildContext context, {
     required Map<String, dynamic> tableInfo,
-    required Map<String, int> cart,
-    required List<Map<String, dynamic>> menuItems,
+    required List<CustomerCartItem> cartItems,
     String? initialCustomerName,
     String? initialCustomerPhone,
-    required ValueChanged<Map<String, int>> onCartUpdated,
+    required ValueChanged<List<CustomerCartItem>> onCartUpdated,
     required Future<void> Function({
       required String customerName,
       required String customerPhone,
@@ -44,8 +42,7 @@ class CustomerCartSheet extends StatefulWidget {
       backgroundColor: Colors.transparent,
       builder: (ctx) => CustomerCartSheet(
         tableInfo: tableInfo,
-        cart: cart,
-        menuItems: menuItems,
+        cartItems: cartItems,
         initialCustomerName: initialCustomerName,
         initialCustomerPhone: initialCustomerPhone,
         onCartUpdated: onCartUpdated,
@@ -85,24 +82,12 @@ class _CustomerCartSheetState extends State<CustomerCartSheet> {
     super.dispose();
   }
 
-  Map<String, dynamic>? _findItem(String id) {
-    try {
-      return widget.menuItems.firstWhere((m) => m['id']?.toString() == id);
-    } catch (_) {
-      return null;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final cartEntries = widget.cart.entries.where((e) => e.value > 0).toList();
+    final validItems = widget.cartItems.where((e) => e.quantity > 0).toList();
     double subtotal = 0.0;
-    for (final e in cartEntries) {
-      final item = _findItem(e.key);
-      if (item != null) {
-        final p = double.tryParse((item['price'] ?? 0).toString()) ?? 0.0;
-        subtotal += p * e.value;
-      }
+    for (final it in validItems) {
+      subtotal += it.totalPrice;
     }
     final taxRate = double.tryParse((widget.tableInfo['tax_rate'] ?? 5.0).toString()) ?? 5.0;
     final taxAmt = (subtotal * taxRate) / 100.0;
@@ -176,23 +161,29 @@ class _CustomerCartSheetState extends State<CustomerCartSheet> {
               shrinkWrap: true,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               children: [
-                ...cartEntries.map((e) {
-                  final item = _findItem(e.key);
-                  if (item == null) return const SizedBox.shrink();
-                  final name = item['name']?.toString() ?? 'Item';
-                  final price = double.tryParse((item['price'] ?? 0).toString()) ?? 0.0;
-                  final itemTotal = price * e.value;
-
+                ...validItems.map((cartItem) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                              Text('₹${price.toStringAsFixed(0)} each', style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                              Text(cartItem.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                              if (cartItem.addons.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  cartItem.addonsDescription,
+                                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF059669)),
+                                ),
+                              ],
+                              const SizedBox(height: 2),
+                              Text(
+                                '${cartItem.formattedBreakup} each',
+                                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                              ),
                             ],
                           ),
                         ),
@@ -211,32 +202,32 @@ class _CustomerCartSheetState extends State<CustomerCartSheet> {
                                 padding: const EdgeInsets.symmetric(horizontal: 8),
                                 constraints: const BoxConstraints(),
                                 onPressed: () {
-                                  final newCart = Map<String, int>.from(widget.cart);
-                                  if (e.value > 1) {
-                                    newCart[e.key] = e.value - 1;
+                                  final newItems = List<CustomerCartItem>.from(widget.cartItems);
+                                  if (cartItem.quantity > 1) {
+                                    cartItem.quantity--;
                                   } else {
-                                    newCart.remove(e.key);
+                                    newItems.remove(cartItem);
                                   }
-                                  widget.onCartUpdated(newCart);
-                                  if (newCart.isEmpty) Navigator.pop(context);
+                                  widget.onCartUpdated(newItems);
+                                  if (newItems.isEmpty) Navigator.pop(context);
                                 },
                               ),
-                              Text('${e.value}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+                              Text('${cartItem.quantity}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
                               IconButton(
                                 icon: const Icon(Icons.add, size: 14),
                                 padding: const EdgeInsets.symmetric(horizontal: 8),
                                 constraints: const BoxConstraints(),
                                 onPressed: () {
-                                  final newCart = Map<String, int>.from(widget.cart);
-                                  newCart[e.key] = e.value + 1;
-                                  widget.onCartUpdated(newCart);
+                                  final newItems = List<CustomerCartItem>.from(widget.cartItems);
+                                  cartItem.quantity++;
+                                  widget.onCartUpdated(newItems);
                                 },
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(width: 14),
-                        Text('₹${itemTotal.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                        Text('₹${cartItem.totalPrice.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
                       ],
                     ),
                   );

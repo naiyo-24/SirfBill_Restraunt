@@ -5,12 +5,14 @@ class CustomerDishDetailSheet extends StatefulWidget {
   final Map<String, dynamic> item;
   final int initialQuantity;
   final ValueChanged<int> onQuantityChanged;
+  final void Function(int quantity, List<Map<String, dynamic>> selectedAddons)? onAddWithCustomization;
 
   const CustomerDishDetailSheet({
     super.key,
     required this.item,
     required this.initialQuantity,
     required this.onQuantityChanged,
+    this.onAddWithCustomization,
   });
 
   static void show(
@@ -18,6 +20,7 @@ class CustomerDishDetailSheet extends StatefulWidget {
     required Map<String, dynamic> item,
     required int initialQuantity,
     required ValueChanged<int> onQuantityChanged,
+    void Function(int quantity, List<Map<String, dynamic>> selectedAddons)? onAddWithCustomization,
   }) {
     showModalBottomSheet(
       context: context,
@@ -27,6 +30,7 @@ class CustomerDishDetailSheet extends StatefulWidget {
         item: item,
         initialQuantity: initialQuantity,
         onQuantityChanged: onQuantityChanged,
+        onAddWithCustomization: onAddWithCustomization,
       ),
     );
   }
@@ -37,6 +41,7 @@ class CustomerDishDetailSheet extends StatefulWidget {
 
 class _CustomerDishDetailSheetState extends State<CustomerDishDetailSheet> {
   late int _qty;
+  final Set<int> _selectedAddonIndices = {};
 
   @override
   void initState() {
@@ -44,11 +49,45 @@ class _CustomerDishDetailSheetState extends State<CustomerDishDetailSheet> {
     _qty = widget.initialQuantity > 0 ? widget.initialQuantity : 1;
   }
 
+  List<Map<String, dynamic>> _getSelectedAddonsList() {
+    final rawAddons = widget.item['addons'];
+    if (rawAddons is! List) return [];
+    final selected = <Map<String, dynamic>>[];
+    for (final idx in _selectedAddonIndices) {
+      if (idx >= 0 && idx < rawAddons.length) {
+        final a = rawAddons[idx];
+        if (a is Map) {
+          selected.add(Map<String, dynamic>.from(a));
+        }
+      }
+    }
+    return selected;
+  }
+
+  double _calculateAddonsUnitPrice() {
+    final rawAddons = widget.item['addons'];
+    if (rawAddons is! List) return 0.0;
+    double sum = 0.0;
+    for (final idx in _selectedAddonIndices) {
+      if (idx >= 0 && idx < rawAddons.length) {
+        final a = rawAddons[idx];
+        if (a is Map) {
+          sum += double.tryParse((a['price'] ?? 0).toString()) ?? 0.0;
+        }
+      }
+    }
+    return sum;
+  }
+
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
     final name = item['name']?.toString() ?? 'Food Item';
-    final price = double.tryParse((item['price'] ?? 0).toString()) ?? 0.0;
+    final basePrice = double.tryParse((item['price'] ?? 0).toString()) ?? 0.0;
+    final addonsUnitPrice = _calculateAddonsUnitPrice();
+    final effectiveUnitPrice = basePrice + addonsUnitPrice;
+    final totalPrice = effectiveUnitPrice * _qty;
+
     final itemType = (item['item_type'] ?? '').toString().toUpperCase();
     final isVeg = item['is_veg'] == true || itemType == 'VEG';
     final isEgg = itemType == 'EGG';
@@ -60,6 +99,8 @@ class _CustomerDishDetailSheetState extends State<CustomerDishDetailSheet> {
     final typeColor = isVeg
         ? const Color(0xFF16A34A)
         : (isEgg ? const Color(0xFFD97706) : const Color(0xFFDC2626));
+
+    final rawAddons = item['addons'] is List ? (item['addons'] as List) : [];
 
     return Container(
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
@@ -105,71 +146,53 @@ class _CustomerDishDetailSheetState extends State<CustomerDishDetailSheet> {
                       ),
                       Positioned(
                         top: 12,
-                        right: 12,
-                        child: Material(
-                          color: Colors.black.withValues(alpha: 0.55),
-                          shape: const CircleBorder(),
-                          child: InkWell(
-                            customBorder: const CircleBorder(),
-                            onTap: () => Navigator.pop(context),
-                            child: const Padding(
-                              padding: EdgeInsets.all(8),
-                              child: Icon(Icons.close_rounded, color: Colors.white, size: 18),
-                            ),
+                        left: 12,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.95),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 4),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.circle,
+                            size: 14,
+                            color: typeColor,
                           ),
                         ),
                       ),
                       if (badge.isNotEmpty)
                         Positioned(
                           top: 12,
-                          left: 12,
+                          right: 12,
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFF59E0B), Color(0xFFEA580C)],
-                              ),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.star_rounded, size: 13, color: Colors.white),
-                                const SizedBox(width: 4),
-                                Text(
-                                  badge.toUpperCase(),
-                                  style: const TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white,
-                                  ),
-                                ),
+                              color: const Color(0xFFE11D48),
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 4),
                               ],
+                            ),
+                            child: Text(
+                              badge.toUpperCase(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.5,
+                              ),
                             ),
                           ),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   Row(
                     children: [
-                      Container(
-                        width: 18,
-                        height: 18,
-                        decoration: BoxDecoration(
-                          border: Border.all(color: typeColor, width: 1.5),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Center(
-                          child: Container(
-                            width: 9,
-                            height: 9,
-                            decoration: BoxDecoration(color: typeColor, shape: BoxShape.circle),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      if (category.isNotEmpty)
+                      if (category.isNotEmpty) ...[
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
@@ -178,11 +201,12 @@ class _CustomerDishDetailSheetState extends State<CustomerDishDetailSheet> {
                           ),
                           child: Text(
                             category,
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF475569)),
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
                           ),
                         ),
+                        const SizedBox(width: 8),
+                      ],
                       if (prepStation.isNotEmpty) ...[
-                        const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
@@ -203,9 +227,20 @@ class _CustomerDishDetailSheetState extends State<CustomerDishDetailSheet> {
                     style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    '₹${price.toStringAsFixed(0)}',
-                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF059669)),
+                  Row(
+                    children: [
+                      Text(
+                        '₹${effectiveUnitPrice.toStringAsFixed(0)}',
+                        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Color(0xFF059669)),
+                      ),
+                      if (addonsUnitPrice > 0) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          '(₹${basePrice.toStringAsFixed(0)} + ₹${addonsUnitPrice.toStringAsFixed(0)})',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
+                        ),
+                      ],
+                    ],
                   ),
                   if (desc.isNotEmpty) ...[
                     const SizedBox(height: 12),
@@ -214,30 +249,86 @@ class _CustomerDishDetailSheetState extends State<CustomerDishDetailSheet> {
                       style: const TextStyle(fontSize: 13.5, color: Color(0xFF475569), height: 1.5),
                     ),
                   ],
-                  if (item['addons'] is List && (item['addons'] as List).isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    const Text('Available Add-ons / Extras', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: (item['addons'] as List).map<Widget>((a) {
+                  if (rawAddons.isNotEmpty) ...[
+                    const SizedBox(height: 18),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Customise with Add-ons',
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                        ),
+                        if (_selectedAddonIndices.isNotEmpty)
+                          Text(
+                            '${_selectedAddonIndices.length} selected',
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF059669)),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Column(
+                      children: List.generate(rawAddons.length, (idx) {
+                        final a = rawAddons[idx];
                         final aMap = a is Map ? a : {};
                         final aName = aMap['name']?.toString() ?? 'Extra';
                         final aPrice = double.tryParse(aMap['price']?.toString() ?? '0') ?? 0.0;
+                        final isSelected = _selectedAddonIndices.contains(idx);
+
                         return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          margin: const EdgeInsets.only(bottom: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFECFDF5),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                            color: isSelected ? const Color(0xFFF0FDF4) : const Color(0xFFFAFAFA),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: isSelected ? const Color(0xFF10B981) : const Color(0xFFE2E8F0),
+                              width: isSelected ? 1.5 : 1,
+                            ),
                           ),
-                          child: Text(
-                            '$aName (+₹${aPrice.toStringAsFixed(0)})',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF065F46)),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () {
+                              setState(() {
+                                if (isSelected) {
+                                  _selectedAddonIndices.remove(idx);
+                                } else {
+                                  _selectedAddonIndices.add(idx);
+                                }
+                              });
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    isSelected ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                                    color: isSelected ? const Color(0xFF059669) : const Color(0xFF94A3B8),
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      aName,
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                        color: const Color(0xFF1E293B),
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    '+₹${aPrice.toStringAsFixed(0)}',
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: isSelected ? const Color(0xFF059669) : const Color(0xFF475569),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         );
-                      }).toList(),
+                      }),
                     ),
                   ],
                 ],
@@ -285,7 +376,11 @@ class _CustomerDishDetailSheetState extends State<CustomerDishDetailSheet> {
                       height: 46,
                       child: ElevatedButton(
                         onPressed: () {
-                          widget.onQuantityChanged(_qty);
+                          if (widget.onAddWithCustomization != null) {
+                            widget.onAddWithCustomization!(_qty, _getSelectedAddonsList());
+                          } else {
+                            widget.onQuantityChanged(_qty);
+                          }
                           Navigator.pop(context);
                         },
                         style: ElevatedButton.styleFrom(
@@ -294,7 +389,7 @@ class _CustomerDishDetailSheetState extends State<CustomerDishDetailSheet> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         child: Text(
-                          'Add Item • ₹${(price * _qty).toStringAsFixed(0)}',
+                          'Add Item • ₹${totalPrice.toStringAsFixed(0)}',
                           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
                         ),
                       ),

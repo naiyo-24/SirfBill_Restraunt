@@ -47,7 +47,7 @@ class WaiterAppBar extends StatelessWidget implements PreferredSizeWidget {
           // 1. SirfBill Logo (Enlarged & Prominent)
           Image.asset(
             isDark ? 'assets/LOGO_DM.png' : 'assets/LOGO.png',
-            height: 44,
+            height: 52,
             fit: BoxFit.contain,
             errorBuilder: (_, __, ___) => const Icon(
               Icons.restaurant_rounded,

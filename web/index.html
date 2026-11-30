@@ -30,7 +30,13 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 
   <title>SirfBill Restraunt</title>
-  <link rel="manifest" href="manifest.json">
+  <script>
+    // Prevent PWA "Add to Home screen" / "Install app" prompt banner in browsers
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      return false;
+    });
+  </script>
   <style>
     *, html, body, flutter-view, flt-glass-pane, canvas {
       overscroll-behavior: none !important;

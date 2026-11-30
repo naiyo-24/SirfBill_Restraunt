@@ -78,6 +78,19 @@ class CustomerDiningService {
     return null;
   }
 
+  /// Fetches active table order if any
+  static Future<Map<String, dynamic>?> fetchTableActiveOrder(String tableId) async {
+    try {
+      final res = await _dio.get('/api/restaurant/customer/table/$tableId/active-order');
+      if (res.statusCode == 200 && res.data != null) {
+        return Map<String, dynamic>.from(res.data as Map);
+      }
+    } catch (e) {
+      debugPrint('[CustomerDiningService] fetchTableActiveOrder error: $e');
+    }
+    return null;
+  }
+
   /// POS Cashier Queue: Fetches pending QR orders
   static Future<List<Map<String, dynamic>>> fetchPendingQrOrders({String? outletId}) async {
     try {

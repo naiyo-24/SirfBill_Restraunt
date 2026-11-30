@@ -143,11 +143,10 @@ class AdminTopHeader extends StatelessWidget {
               // SirfBill Official Logo
               Image.asset(
                 isDark ? 'assets/LOGO_DM.png' : 'assets/LOGO.png',
-                height: isDesktop ? 65 : (isNarrow ? 32 : 40),
-                width: isDesktop ? null : (isNarrow ? 82 : 100),
+                height: isDesktop ? 68 : (isNarrow ? 40 : 48),
+                width: isDesktop ? 160 : (isNarrow ? 100 : 130),
                 alignment: Alignment.centerLeft,
                 fit: BoxFit.contain,
-                cacheHeight: 225,
               ),
 
               if (isDesktop)

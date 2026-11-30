@@ -28,6 +28,7 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
 
 final goRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
+  initialLocation: '/splash',
   redirect: (BuildContext context, GoRouterState state) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
@@ -41,9 +42,9 @@ final goRouter = GoRouter(
       return '/inventory';
     }
 
-    // If not logged in and not on a public route, redirect to dashboard
+    // If not logged in and not on a public route, redirect to splash (which checks updates/animates and routes to dashboard)
     if (!isLoggedIn && !isPublicRoute) {
-      return '/dashboard';
+      return '/splash';
     }
 
     // Direct CRM users to CRM screen if they land on POS Billing

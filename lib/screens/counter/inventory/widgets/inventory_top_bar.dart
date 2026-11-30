@@ -151,7 +151,9 @@ class InventoryTopBar extends StatelessWidget {
           // Logo / Branding
           Image.asset(
             isDark ? 'assets/LOGO_DM.png' : 'assets/LOGO.png',
-            height: isDesktop ? 46 : 30,
+            height: isDesktop ? 60 : 36,
+            width: isDesktop ? 150 : 95,
+            alignment: Alignment.centerLeft,
             fit: BoxFit.contain,
             errorBuilder: (_, __, ___) => const Row(
               mainAxisSize: MainAxisSize.min,

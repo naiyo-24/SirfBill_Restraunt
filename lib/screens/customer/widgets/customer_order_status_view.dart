@@ -131,7 +131,7 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
 
     final isSettled = status == 'COMPLETED' || status == 'PAID' || paymentStatus == 'PAID';
     final isServed = status == 'SERVED';
-    final isCancelled = status.contains('CANCEL') || status.contains('REJECT');
+    final isCancelled = status.contains('CANCEL') || status.contains('REJECT') || status == 'VOIDED';
     final isConfirmed = !isSettled && !isCancelled && status != 'PENDING_CONFIRMATION';
 
     final tableCode = widget.tableInfo['table_code']?.toString() ?? 'T1';
@@ -148,10 +148,10 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
       statusTitle = 'Thank You for Dining With Us!';
       statusSubtitle = 'Your bill has been settled. We hope you enjoyed your meal and look forward to serving you again!';
     } else if (isCancelled) {
-      themeColor = const Color(0xFFEF4444);
-      icon = Icons.cancel_outlined;
+      themeColor = const Color(0xFFDC2626);
+      icon = Icons.cancel_rounded;
       statusTitle = 'Order Declined';
-      statusSubtitle = 'The counter could not accept this order. Please call a waiter for assistance.';
+      statusSubtitle = 'The counter could not accept this order. Please place a new order or ask a waiter for assistance.';
     } else if (isServed) {
       themeColor = const Color(0xFF059669);
       icon = Icons.restaurant_rounded;
@@ -183,7 +183,7 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
               ),
         automaticallyImplyLeading: false,
         title: Text(
-          isSettled ? 'Bill Settled' : 'Order $orderNumber',
+          isSettled ? 'Bill Settled' : (isCancelled ? 'Order Declined' : 'Order $orderNumber'),
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
         ),
         actions: [
@@ -245,7 +245,7 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('Table $tableCode • $section', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                        Text(orderNumber, style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF6366F1))),
+                        Text(orderNumber, style: TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.bold, fontSize: 13, color: isCancelled ? const Color(0xFFDC2626) : const Color(0xFF6366F1))),
                       ],
                     ),
                   ),
@@ -279,10 +279,15 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
                           Expanded(
                             child: Text(
                               '$qty x $name',
-                              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                decoration: isCancelled ? TextDecoration.lineThrough : null,
+                                color: isCancelled ? const Color(0xFF94A3B8) : const Color(0xFF1E293B),
+                              ),
                             ),
                           ),
-                          Text('₹${tot.toStringAsFixed(0)}', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold)),
+                          Text('₹${tot.toStringAsFixed(0)}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: isCancelled ? const Color(0xFF94A3B8) : null)),
                         ],
                       ),
                     );
@@ -292,7 +297,7 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text('Total Amount', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
-                      Text('₹${grandTotal.toStringAsFixed(0)}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFF10B981))),
+                      Text('₹${grandTotal.toStringAsFixed(0)}', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: isCancelled ? const Color(0xFFDC2626) : const Color(0xFF10B981))),
                     ],
                   ),
                 ],
@@ -321,14 +326,17 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
             ],
             SizedBox(
               height: 48,
-              child: isSettled
-                  ? OutlinedButton.icon(
+              child: (isSettled || isCancelled)
+                  ? ElevatedButton.icon(
                       onPressed: widget.onStartNewOrder ?? widget.onOrderMore,
                       icon: const Icon(Icons.restaurant_menu_rounded, size: 18),
-                      label: const Text('Back to Menu', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF059669),
-                        side: const BorderSide(color: Color(0xFF059669), width: 1.2),
+                      label: Text(
+                        isCancelled ? 'Dismiss & Create New Order' : 'Back to Menu',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: isCancelled ? const Color(0xFFDC2626) : const Color(0xFF059669),
+                        foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                     )

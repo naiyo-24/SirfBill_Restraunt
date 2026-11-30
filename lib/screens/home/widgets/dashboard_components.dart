@@ -170,15 +170,20 @@ class DashboardHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // SirfBill Branded Logo
+        // SirfBill Branded Logo (Enlarged and Clear)
         Center(
           child: Image.asset(
             isDark ? 'assets/LOGO_DM.png' : 'assets/LOGO.png',
             height: isMobile
-                ? 40
+                ? 65
                 : (isTablet
-                    ? (isCompactHeight ? 48 : 58)
-                    : (isCompactHeight ? 60 : (isWeb ? 100 : 80))),
+                    ? (isCompactHeight ? 80 : 95)
+                    : (isCompactHeight ? 95 : 145)),
+            width: isMobile
+                ? 160
+                : (isTablet
+                    ? (isCompactHeight ? 200 : 240)
+                    : (isCompactHeight ? 240 : 340)),
             fit: BoxFit.contain,
             errorBuilder: (context, error, stackTrace) => Column(
               children: [

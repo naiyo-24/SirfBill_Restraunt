@@ -21,8 +21,8 @@ class RoleLoginFeaturePanel extends StatelessWidget {
       children: [
         Image.asset(
           isDark ? 'assets/LOGO_DM.png' : 'assets/LOGO.png',
-          height: 80,
-          cacheHeight: 250,
+          height: 96,
+          cacheHeight: 300,
         ),
         const SizedBox(height: 24),
         Text(

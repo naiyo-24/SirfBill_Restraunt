@@ -358,7 +358,7 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (!isCompactHeight) ...[
-                    Image.asset(isDark ? 'assets/LOGO_DM.png' : 'assets/LOGO.png', height: 46, fit: BoxFit.contain),
+                    Image.asset(isDark ? 'assets/LOGO_DM.png' : 'assets/LOGO.png', height: 58, fit: BoxFit.contain),
                     const SizedBox(height: 14),
                   ],
                   RoleLoginFormCard(

@@ -1,14 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import '../../config/api_constants.dart';
 import '../../services/restaurant/customer_dining_service.dart';
+import 'models/customer_cart_item.dart';
 import 'widgets/customer_menu_card.dart';
 import 'widgets/customer_cart_sheet.dart';
+import 'widgets/customer_cart_bottom_bar.dart';
 import 'widgets/customer_dish_detail_sheet.dart';
 import 'widgets/customer_menu_filters.dart';
 import 'widgets/customer_menu_header.dart';
 import 'widgets/customer_order_status_view.dart';
+import 'widgets/customer_order_status_bar.dart';
 import 'widgets/customer_feedback_dialog.dart';
 
 class TableOrderScreen extends StatefulWidget {
@@ -35,7 +36,7 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
   String _searchQuery = '';
   bool _vegOnly = false;
 
-  final Map<String, int> _cart = {};
+  final List<CustomerCartItem> _cartItems = [];
   Map<String, dynamic>? _activePlacedOrder;
   Map<String, dynamic>? _lastOrder;
   String? _savedCustomerName;
@@ -60,8 +61,7 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
   }
 
   void _startTableSync() {
-    // Poll table state periodically so all persons at the table see updates live
-    _tableSyncTimer = Timer.periodic(const Duration(seconds: 5), (_) async {
+    _tableSyncTimer = Timer.periodic(const Duration(seconds: 4), (_) async {
       final tId = widget.tableId;
       if (tId == null || tId.isEmpty || !mounted) return;
       final tableData = await CustomerDiningService.fetchTableInfo(tId);
@@ -72,20 +72,45 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
           if (updatedOrder != null && mounted) {
             final ordSt = (updatedOrder['status'] ?? '').toString().toUpperCase();
             final paySt = (updatedOrder['payment_status'] ?? '').toString().toUpperCase();
-            final isClosed = ordSt == 'COMPLETED' || ordSt == 'PAID' || ordSt.contains('CANCEL') || ordSt.contains('REJECT') || paySt == 'PAID' || tableData['is_settled'] == true;
+            final isSettled = ordSt == 'COMPLETED' || ordSt == 'PAID' || paySt == 'PAID' || tableData['is_settled'] == true;
             setState(() {
               _tableInfo = tableData;
-              if (!isClosed) {
-                _lastOrder = updatedOrder;
-                if (_activePlacedOrder != null) _activePlacedOrder = updatedOrder;
-              } else {
+              _lastOrder = updatedOrder;
+              if (isSettled) {
                 _lastOrder = null;
                 _activePlacedOrder = null;
+              } else if (_activePlacedOrder != null) {
+                _activePlacedOrder = updatedOrder;
               }
             });
             return;
           }
-        } else if (tableData['is_settled'] == true || activeOrdId == null) {
+        } else {
+          final directOrder = await CustomerDiningService.fetchTableActiveOrder(tId);
+          if (directOrder != null && mounted) {
+            setState(() {
+              _tableInfo = tableData;
+              _lastOrder = directOrder;
+              if (_activePlacedOrder != null) _activePlacedOrder = directOrder;
+            });
+            return;
+          }
+
+          if (_activePlacedOrder != null) {
+            final placedId = _activePlacedOrder!['id']?.toString() ?? _activePlacedOrder!['order_number']?.toString();
+            if (placedId != null) {
+              final checkPlaced = await CustomerDiningService.fetchOrderStatus(placedId);
+              if (checkPlaced != null && mounted) {
+                setState(() {
+                  _tableInfo = tableData;
+                  _lastOrder = checkPlaced;
+                  _activePlacedOrder = checkPlaced;
+                });
+                return;
+              }
+            }
+          }
+
           if (mounted && (_lastOrder != null || _activePlacedOrder != null)) {
             setState(() {
               _tableInfo = tableData;
@@ -135,30 +160,32 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
     final activeOrdId = tableData['active_order_id']?.toString();
     if (activeOrdId != null && activeOrdId.isNotEmpty) {
       existingOrder = await CustomerDiningService.fetchOrderStatus(activeOrdId);
+    } else {
+      existingOrder = await CustomerDiningService.fetchTableActiveOrder(tId);
     }
 
-    List<Map<String, dynamic>> allItems = [];
-    final Set<String> catSet = {'All'};
+    if (mounted) {
+      final allItems = <Map<String, dynamic>>[];
+      final catSet = <String>{'All'};
 
-    if (menuData != null) {
-      final rawCats = menuData['categories'] is List ? (menuData['categories'] as List) : [];
-      for (final c in rawCats) {
-        if (c is Map) {
-          final cName = c['category_name']?.toString() ?? c['name']?.toString() ?? 'Other';
-          catSet.add(cName);
-          final items = c['items'] is List ? (c['items'] as List) : [];
-          for (final it in items) {
-            if (it is Map) {
-              final mapItem = Map<String, dynamic>.from(it);
-              mapItem['category_name'] = cName;
-              allItems.add(mapItem);
+      if (menuData != null && menuData['categories'] is List) {
+        for (final c in (menuData['categories'] as List)) {
+          final cMap = c is Map ? c : {};
+          final catName = cMap['name']?.toString() ?? 'Other';
+          catSet.add(catName);
+          final its = cMap['items'];
+          if (its is List) {
+            for (final it in its) {
+              if (it is Map) {
+                final itMap = Map<String, dynamic>.from(it);
+                itMap['category_name'] = catName;
+                allItems.add(itMap);
+              }
             }
           }
         }
       }
-    }
 
-    if (mounted) {
       setState(() {
         _tableInfo = tableData;
         _menuItems = allItems;
@@ -166,8 +193,8 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
         if (existingOrder != null) {
           final ordSt = (existingOrder['status'] ?? '').toString().toUpperCase();
           final paySt = (existingOrder['payment_status'] ?? '').toString().toUpperCase();
-          final isClosed = ordSt == 'COMPLETED' || ordSt == 'PAID' || ordSt.contains('CANCEL') || ordSt.contains('REJECT') || paySt == 'PAID' || tableData['is_settled'] == true;
-          if (!isClosed) {
+          final isSettled = ordSt == 'COMPLETED' || ordSt == 'PAID' || paySt == 'PAID' || tableData['is_settled'] == true;
+          if (!isSettled) {
             _lastOrder = existingOrder;
             _savedCustomerName = existingOrder['customer_name']?.toString();
             _savedCustomerPhone = existingOrder['customer_phone']?.toString();
@@ -197,19 +224,77 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
     }).toList();
   }
 
-  int get _cartItemCount => _cart.values.fold(0, (sum, count) => sum + count);
+  int get _cartItemCount => _cartItems.fold(0, (sum, it) => sum + it.quantity);
 
-  double get _cartSubtotal {
-    double total = 0.0;
-    for (final e in _cart.entries) {
-      final item = _menuItems.firstWhere(
-        (m) => m['id']?.toString() == e.key,
-        orElse: () => <String, dynamic>{},
-      );
-      final price = double.tryParse((item['price'] ?? 0).toString()) ?? 0.0;
-      total += price * e.value;
+  double get _cartSubtotal => _cartItems.fold(0.0, (sum, it) => sum + it.totalPrice);
+
+  int _getCartQtyForBaseItem(String itemId) {
+    return _cartItems.where((it) => it.itemId == itemId).fold(0, (sum, it) => sum + it.quantity);
+  }
+
+  void _updateCartItem(Map<String, dynamic> item, int newQty, [List<Map<String, dynamic>>? addons]) {
+    final itemId = item['id']?.toString() ?? '';
+    final basePrice = double.tryParse((item['price'] ?? 0).toString()) ?? 0.0;
+    final name = item['name']?.toString() ?? 'Dish';
+    final selectedAddons = addons ?? [];
+
+    final targetKey = CustomerCartItem(
+      itemId: itemId,
+      name: name,
+      basePrice: basePrice,
+      addons: selectedAddons,
+    ).cartKey;
+
+    setState(() {
+      final existingIdx = _cartItems.indexWhere((it) => it.cartKey == targetKey);
+      if (existingIdx >= 0) {
+        if (newQty <= 0) {
+          _cartItems.removeAt(existingIdx);
+        } else {
+          _cartItems[existingIdx].quantity = newQty;
+        }
+      } else if (newQty > 0) {
+        _cartItems.add(CustomerCartItem(
+          itemId: itemId,
+          name: name,
+          basePrice: basePrice,
+          addons: selectedAddons,
+          quantity: newQty,
+        ));
+      }
+    });
+  }
+
+  void _handleQuickQuantityChange(Map<String, dynamic> item, int newQty) {
+    final itemId = item['id']?.toString() ?? '';
+    final existingWithItem = _cartItems.where((it) => it.itemId == itemId).toList();
+
+    if (existingWithItem.isEmpty && newQty > 0) {
+      _updateCartItem(item, newQty, []);
+    } else if (existingWithItem.length == 1) {
+      final current = existingWithItem.first;
+      setState(() {
+        if (newQty <= 0) {
+          _cartItems.remove(current);
+        } else {
+          current.quantity = newQty;
+        }
+      });
+    } else {
+      _openDetailSheet(item);
     }
-    return total;
+  }
+
+  void _openDetailSheet(Map<String, dynamic> item) {
+    final itemId = item['id']?.toString() ?? '';
+    final totalQty = _getCartQtyForBaseItem(itemId);
+    CustomerDishDetailSheet.show(
+      context,
+      item: item,
+      initialQuantity: totalQty > 0 ? totalQty : 1,
+      onQuantityChanged: (q) => _handleQuickQuantityChange(item, q),
+      onAddWithCustomization: (q, addons) => _updateCartItem(item, q, addons),
+    );
   }
 
   Future<void> _handlePlaceOrder({
@@ -221,20 +306,8 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
     final outId = widget.outletId ?? _tableInfo?['outlet_id']?.toString();
     if (tId == null || outId == null) return;
 
-    final orderItems = <Map<String, dynamic>>[];
-    for (final e in _cart.entries) {
-      if (e.value <= 0) continue;
-      final item = _menuItems.firstWhere(
-        (m) => m['id']?.toString() == e.key,
-        orElse: () => <String, dynamic>{},
-      );
-      orderItems.add({
-        'item_id': e.key,
-        'name': item['name'] ?? 'Dish',
-        'quantity': e.value,
-        'unit_price': double.tryParse((item['price'] ?? 0).toString()) ?? 0.0,
-      });
-    }
+    final orderItems = _cartItems.where((it) => it.quantity > 0).map((it) => it.toOrderLineJson()).toList();
+    if (orderItems.isEmpty) return;
 
     try {
       final placed = await CustomerDiningService.placeOrder(
@@ -252,7 +325,7 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
           _lastOrder = placed;
           if (customerName.trim().isNotEmpty) _savedCustomerName = customerName.trim();
           if (customerPhone.trim().isNotEmpty) _savedCustomerPhone = customerPhone.trim();
-          _cart.clear();
+          _cartItems.clear();
         });
       }
     } catch (e) {
@@ -265,6 +338,21 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
         );
       }
     }
+  }
+
+  void _showCartSheet() {
+    CustomerCartSheet.show(
+      context,
+      tableInfo: _tableInfo!,
+      cartItems: _cartItems,
+      initialCustomerName: _savedCustomerName,
+      initialCustomerPhone: _savedCustomerPhone,
+      onCartUpdated: (updatedList) => setState(() {
+        _cartItems.clear();
+        _cartItems.addAll(updatedList);
+      }),
+      onPlaceOrder: _handlePlaceOrder,
+    );
   }
 
   @override
@@ -285,13 +373,21 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.qr_code_scanner_rounded, size: 56, color: Color(0xFF94A3B8)),
-                const SizedBox(height: 16),
-                Text(_errorMessage!, style: const TextStyle(fontSize: 14, color: Color(0xFF475569)), textAlign: TextAlign.center),
+                const Icon(Icons.qr_code_rounded, size: 60, color: Color(0xFF94A3B8)),
+                const SizedBox(height: 14),
+                Text(
+                  _errorMessage!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+                ),
                 const SizedBox(height: 18),
                 ElevatedButton(
                   onPressed: _loadData,
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF10B981), foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF10B981),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
                   child: const Text('Try Again'),
                 ),
               ],
@@ -304,29 +400,24 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
     if (_activePlacedOrder != null) {
       return CustomerOrderStatusView(
         initialOrder: _activePlacedOrder!,
-        tableInfo: _tableInfo!,
+        tableInfo: _tableInfo ?? {},
         onOrderMore: () => setState(() => _activePlacedOrder = null),
         onStartNewOrder: () => setState(() {
           _activePlacedOrder = null;
           _lastOrder = null;
-          _savedCustomerName = null;
-          _savedCustomerPhone = null;
         }),
       );
     }
 
-    final outletName = _tableInfo?['outlet_name']?.toString() ?? 'SirfBill Restaurant';
-    final outletAddress = _tableInfo?['outlet_address']?.toString() ?? '';
-    final rawLogo = _tableInfo?['outlet_logo']?.toString().trim() ?? '';
-    final outletLogo = rawLogo.isEmpty
-        ? ''
-        : (rawLogo.startsWith('http') ? rawLogo : '${ApiConstants.baseUrl}${rawLogo.startsWith('/') ? '' : '/'}$rawLogo');
-    final tableCode = _tableInfo?['table_code']?.toString() ?? 'T1';
-    final section = _tableInfo?['section']?.toString() ?? 'Main Hall';
     final items = _filteredItems;
+    final outletName = _tableInfo?['outlet_name']?.toString() ?? 'Restaurant';
+    final outletAddress = _tableInfo?['outlet_address']?.toString() ?? '';
+    final outletLogo = _tableInfo?['outlet_logo']?.toString() ?? '';
+    final tableCode = _tableInfo?['table_code']?.toString() ?? 'T1';
+    final section = _tableInfo?['section']?.toString() ?? 'Dining Room';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F5F9),
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: CustomerMenuHeader(
         outletName: outletName,
         outletAddress: outletAddress,
@@ -353,35 +444,11 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
               _visibleCount = 12;
             }),
           ),
-
           if (_lastOrder != null)
-            GestureDetector(
+            CustomerOrderStatusBar(
+              lastOrder: _lastOrder!,
               onTap: () => setState(() => _activePlacedOrder = _lastOrder),
-              child: Container(
-                margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.receipt_long_rounded, size: 18, color: Color(0xFF059669)),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Active Order ${_lastOrder!['order_number'] ?? ''} • Tap to View Status',
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF065F46)),
-                      ),
-                    ),
-                    const Icon(Icons.arrow_forward_ios_rounded, size: 13, color: Color(0xFF059669)),
-                  ],
-                ),
-              ),
             ),
-
-          // Menu items list
           Expanded(
             child: items.isEmpty
                 ? const Center(
@@ -389,7 +456,6 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
                   )
                 : ListView.builder(
                     controller: _scrollController,
-                    scrollCacheExtent: const ScrollCacheExtent.pixels(250),
                     itemCount: items.length > _visibleCount ? _visibleCount + 1 : items.length,
                     padding: const EdgeInsets.only(bottom: 90),
                     itemBuilder: (context, idx) {
@@ -401,26 +467,14 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
                       }
                       final item = items[idx];
                       final itemId = item['id']?.toString() ?? '';
-                      final qty = _cart[itemId] ?? 0;
-                      void updateQty(int newQty) {
-                        setState(() {
-                          if (newQty <= 0) {
-                            _cart.remove(itemId);
-                          } else {
-                            _cart[itemId] = newQty;
-                          }
-                        });
-                      }
+                      final qty = _getCartQtyForBaseItem(itemId);
+
                       return CustomerMenuCard(
                         item: item,
                         quantity: qty,
-                        onTap: () => CustomerDishDetailSheet.show(
-                          context,
-                          item: item,
-                          initialQuantity: qty,
-                          onQuantityChanged: updateQty,
-                        ),
-                        onQuantityChanged: updateQty,
+                        onTap: () => _openDetailSheet(item),
+                        onCustomiseTap: () => _openDetailSheet(item),
+                        onQuantityChanged: (newQty) => _handleQuickQuantityChange(item, newQty),
                       );
                     },
                   ),
@@ -428,64 +482,10 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
         ],
       ),
       bottomSheet: _cartItemCount > 0
-          ? SafeArea(
-              child: Container(
-                margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF0F172A), Color(0xFF064E3B)]),
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF0F172A).withValues(alpha: 0.25),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$_cartItemCount ITEM${_cartItemCount > 1 ? "S" : ""} ADDED',
-                          style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Color(0xFF34D399), letterSpacing: 0.5),
-                        ),
-                        const SizedBox(height: 1),
-                        Text(
-                          '₹${_cartSubtotal.toStringAsFixed(0)}',
-                          style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Colors.white),
-                        ),
-                      ],
-                    ),
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        CustomerCartSheet.show(
-                          context,
-                          tableInfo: _tableInfo!,
-                          cart: _cart,
-                          menuItems: _menuItems,
-                          initialCustomerName: _savedCustomerName,
-                          initialCustomerPhone: _savedCustomerPhone,
-                          onCartUpdated: (newCart) => setState(() => _cart..clear()..addAll(newCart)),
-                          onPlaceOrder: _handlePlaceOrder,
-                        );
-                      },
-                      icon: const Icon(Icons.shopping_bag_rounded, size: 16),
-                      label: const Text('View Cart & Order', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF10B981),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+          ? CustomerCartBottomBar(
+              cartItemCount: _cartItemCount,
+              cartSubtotal: _cartSubtotal,
+              onViewCart: _showCartSheet,
             )
           : null,
     );

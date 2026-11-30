@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import '../themes/app_colors.dart';
 
 /// Cross-platform video loader that plays `assets/Loader.mp4` on loop.
 /// Fully responsive and adaptive for Windows (.exe), Web, and Mobile (Android / iOS).
@@ -24,27 +23,34 @@ class AppVideoLoader extends StatefulWidget {
   State<AppVideoLoader> createState() => _AppVideoLoaderState();
 }
 
-class _AppVideoLoaderState extends State<AppVideoLoader> {
-  late VideoPlayerController _controller;
+class _AppVideoLoaderState extends State<AppVideoLoader> with SingleTickerProviderStateMixin {
+  VideoPlayerController? _controller;
   bool _isInit = false;
   bool _hasError = false;
+  AnimationController? _fallbackAnimController;
 
   @override
   void initState() {
     super.initState();
+    _fallbackAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    )..repeat();
     _initVideo();
   }
 
   Future<void> _initVideo() async {
     try {
-      _controller = VideoPlayerController.asset('assets/Loader.mp4');
-      await _controller.initialize();
+      final controller = VideoPlayerController.asset('assets/Loader.mp4');
+      _controller = controller;
+
+      await controller.initialize();
       if (!mounted) return;
 
-      // Volume must be 0 for Web browser auto-play policies
-      await _controller.setVolume(0.0);
-      await _controller.setLooping(true);
-      await _controller.play();
+      // Web browsers mandate volume = 0 to allow video autoplay
+      await controller.setVolume(0.0);
+      await controller.setLooping(true);
+      await controller.play();
 
       if (mounted) {
         setState(() => _isInit = true);
@@ -59,65 +65,84 @@ class _AppVideoLoaderState extends State<AppVideoLoader> {
 
   @override
   void dispose() {
-    if (_isInit) {
-      _controller.pause();
+    _fallbackAnimController?.dispose();
+    final ctrl = _controller;
+    _controller = null;
+    if (ctrl != null) {
+      if (_isInit) {
+        try {
+          ctrl.pause();
+        } catch (_) {}
+      }
+      try {
+        ctrl.dispose();
+      } catch (_) {}
     }
-    _controller.dispose();
     super.dispose();
+  }
+
+  Widget _buildBrandedFallback(double s) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Image.asset(
+            'assets/LOGO.png',
+            width: s * 0.75,
+            height: (s * 0.75) * (175 / 346),
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(height: 20),
+          const SizedBox(
+            width: 32,
+            height: 32,
+            child: CircularProgressIndicator(
+              color: Color(0xFF10B981),
+              strokeWidth: 2.8,
+              strokeCap: StrokeCap.round,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final w = widget.width ?? widget.size;
-    final h = widget.height ?? widget.size;
+    final w = widget.width ?? widget.size ?? 300.0;
+    final h = widget.height ?? widget.size ?? 300.0;
 
     Widget content;
-    if (_isInit && !_hasError) {
-      final videoSize = _controller.value.size;
-      final aspect = _controller.value.aspectRatio > 0
-          ? _controller.value.aspectRatio
-          : 1.0;
+    final ctrl = _controller;
+    if (_isInit && !_hasError && ctrl != null && ctrl.value.isInitialized) {
+      final videoAspect = ctrl.value.aspectRatio > 0 ? ctrl.value.aspectRatio : 1.0;
 
       content = FittedBox(
         fit: widget.fit,
         child: SizedBox(
-          width: videoSize.width > 0 ? videoSize.width : 512,
-          height: videoSize.height > 0 ? videoSize.height : 512,
+          width: w,
+          height: h,
           child: AspectRatio(
-            aspectRatio: aspect,
-            child: VideoPlayer(_controller),
+            aspectRatio: videoAspect,
+            child: VideoPlayer(ctrl),
           ),
         ),
       );
     } else {
-      content = const Center(
-        child: SizedBox(
-          width: 36,
-          height: 36,
-          child: CircularProgressIndicator(
-            color: AppColors.primary,
-            strokeWidth: 3,
-            strokeCap: StrokeCap.round,
-          ),
-        ),
+      content = _buildBrandedFallback(w);
+    }
+
+    if (widget.borderRadius != null) {
+      content = ClipRRect(
+        borderRadius: widget.borderRadius!,
+        child: content,
       );
     }
 
-    Widget result = widget.borderRadius != null
-        ? ClipRRect(
-            borderRadius: widget.borderRadius!,
-            child: content,
-          )
-        : content;
-
-    if (w != null || h != null) {
-      result = SizedBox(
-        width: w,
-        height: h,
-        child: result,
-      );
-    }
-
-    return result;
+    return SizedBox(
+      width: w,
+      height: h,
+      child: content,
+    );
   }
 }
