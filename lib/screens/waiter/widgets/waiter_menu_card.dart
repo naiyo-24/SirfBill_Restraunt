@@ -8,6 +8,7 @@ class WaiterMenuCard extends StatelessWidget {
   final VoidCallback onAdd;
   final VoidCallback? onIncrement;
   final VoidCallback? onDecrement;
+  final VoidCallback? onCustomAdd;
 
   const WaiterMenuCard({
     super.key,
@@ -16,6 +17,7 @@ class WaiterMenuCard extends StatelessWidget {
     required this.onAdd,
     this.onIncrement,
     this.onDecrement,
+    this.onCustomAdd,
   });
 
   static const Map<String, String> foodImages = {
@@ -204,17 +206,33 @@ class WaiterMenuCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Dish Name
-                      Text(
-                        item.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : const Color(0xFF0F172A),
-                          height: 1.18,
-                        ),
+                      // Dish Name & Optional Add-ons Available Badge
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: isDark ? Colors.white : const Color(0xFF0F172A),
+                              height: 1.18,
+                            ),
+                          ),
+                          if (item.addons.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              'Customizable (${item.addons.length} add-ons)',
+                              style: const TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF10B981),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
 
                       // Price & Stepper Row
@@ -310,7 +328,9 @@ class WaiterMenuCard extends StatelessWidget {
                                   Material(
                                     color: Colors.transparent,
                                     child: InkWell(
-                                      onTap: onIncrement ?? onAdd,
+                                      onTap: item.addons.isNotEmpty && onCustomAdd != null
+                                          ? onCustomAdd
+                                          : (onIncrement ?? onAdd),
                                       borderRadius: const BorderRadius.horizontal(right: Radius.circular(8)),
                                       child: Container(
                                         width: 26,
@@ -327,7 +347,7 @@ class WaiterMenuCard extends StatelessWidget {
                             Material(
                               color: Colors.transparent,
                               child: InkWell(
-                                onTap: onAdd,
+                                onTap: item.addons.isNotEmpty && onCustomAdd != null ? onCustomAdd : onAdd,
                                 borderRadius: BorderRadius.circular(8),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -343,14 +363,14 @@ class WaiterMenuCard extends StatelessWidget {
                                       width: 1.1,
                                     ),
                                   ),
-                                  child: const Row(
+                                  child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.add_rounded, size: 14, color: Color(0xFFD97706)),
-                                      SizedBox(width: 2),
+                                      const Icon(Icons.add_rounded, size: 14, color: Color(0xFFD97706)),
+                                      const SizedBox(width: 2),
                                       Text(
-                                        'Add',
-                                        style: TextStyle(
+                                        item.addons.isNotEmpty ? 'Customize' : 'Add',
+                                        style: const TextStyle(
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w800,
                                           color: Color(0xFFD97706),

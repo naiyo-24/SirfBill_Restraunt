@@ -53,7 +53,13 @@ class RestaurantOrderService {
             'variant_name': 'Standard',
             if (cartItem.notes != null && cartItem.notes!.isNotEmpty)
               'special_instructions': cartItem.notes,
-            'modifiers': [],
+            'modifiers': cartItem.selectedAddons.map((a) {
+              return {
+                'modifier_option_id': '00000000-0000-0000-0000-000000000000',
+                'name': a.name,
+                'price': a.price,
+              };
+            }).toList(),
           };
         }).toList(),
       };
@@ -111,7 +117,13 @@ class RestaurantOrderService {
           'variant_name': 'Standard',
           if (cartItem.notes != null && cartItem.notes!.isNotEmpty)
             'special_instructions': cartItem.notes,
-          'modifiers': [],
+          'modifiers': cartItem.selectedAddons.map((a) {
+            return {
+              'modifier_option_id': '00000000-0000-0000-0000-000000000000',
+              'name': a.name,
+              'price': a.price,
+            };
+          }).toList(),
         };
       }).toList();
 

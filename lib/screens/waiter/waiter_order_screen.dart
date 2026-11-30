@@ -19,6 +19,7 @@ import 'widgets/waiter_table_strip.dart';
 import 'widgets/waiter_category_strip.dart';
 import 'widgets/waiter_menu_card.dart';
 import 'widgets/waiter_cart_panel.dart';
+import '../counter/widgets/pos/pos_item_addon_sheet.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/exit_confirmation_dialog.dart';
 
@@ -259,7 +260,25 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
         final rawTax = l['tax_rate'] ?? l['tax'] ?? 5.0;
         final taxRate = (rawTax is num) ? rawTax.toDouble() : (double.tryParse(rawTax.toString()) ?? 5.0);
 
-        final existingIdx = loadedItems.indexWhere((c) => c.item.id == itemId);
+        final rawModifiers = l['modifiers'] is List ? (l['modifiers'] as List) : [];
+        final List<PosMenuItemAddon> loadedAddons = [];
+        for (final m in rawModifiers) {
+          if (m is Map) {
+            loadedAddons.add(PosMenuItemAddon(
+              name: (m['name'] ?? m['modifier_name'] ?? 'Extra').toString(),
+              price: double.tryParse((m['price'] ?? 0).toString()) ?? 0.0,
+            ));
+          }
+        }
+
+        final loadedAddonNames = loadedAddons.map((a) => a.name).toSet();
+        final existingIdx = loadedItems.indexWhere((c) {
+          if (c.item.id != itemId) return false;
+          final existingNames = c.selectedAddons.map((a) => a.name).toSet();
+          return loadedAddonNames.length == existingNames.length &&
+              loadedAddonNames.containsAll(existingNames);
+        });
+
         if (existingIdx >= 0) {
           loadedItems[existingIdx] = loadedItems[existingIdx].copyWith(
             quantity: loadedItems[existingIdx].quantity + qty,
@@ -278,6 +297,7 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
             item: matched,
             quantity: qty,
             notes: (l['special_instructions'] ?? l['notes'])?.toString(),
+            selectedAddons: loadedAddons,
           ));
         }
       }
@@ -313,20 +333,43 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
     }
   }
 
-  void _addItem(PosMenuItem item) {
+  void _addItem(PosMenuItem item, {List<PosMenuItemAddon> addons = const []}) {
     if (_selectedTableId == null) {
       AppToast.warning(context, 'Please select a Table first before adding dishes.');
       return;
     }
 
     setState(() {
-      final idx = _cart.indexWhere((c) => c.item.id == item.id);
+      final addonNames = addons.map((a) => a.name).toSet();
+      final idx = _cart.indexWhere((c) {
+        if (c.item.id != item.id) return false;
+        final existingNames = c.selectedAddons.map((a) => a.name).toSet();
+        return addonNames.length == existingNames.length && addonNames.containsAll(existingNames);
+      });
+
       if (idx >= 0) {
         _cart[idx] = _cart[idx].copyWith(quantity: _cart[idx].quantity + 1);
       } else {
-        _cart.add(PosCartItem(item: item, quantity: 1));
+        _cart.add(PosCartItem(item: item, quantity: 1, selectedAddons: addons));
       }
     });
+  }
+
+  void _onCustomAdd(PosMenuItem item) {
+    if (_selectedTableId == null) {
+      AppToast.warning(context, 'Please select a Table first before adding dishes.');
+      return;
+    }
+
+    if (item.addons.isNotEmpty) {
+      PosItemAddonSheet.show(
+        context,
+        item: item,
+        onConfirm: (selectedAddons) => _addItem(item, addons: selectedAddons),
+      );
+    } else {
+      _addItem(item);
+    }
   }
 
   void _decrementItem(int index) {
@@ -349,10 +392,6 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
     setState(() {
       _cart.removeAt(index);
     });
-  }
-
-  void _incrementByItem(PosMenuItem item) {
-    _addItem(item);
   }
 
   void _decrementByItem(PosMenuItem item) {
@@ -382,7 +421,7 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
   }
 
   double get _cartTotal =>
-      _cart.fold(0.0, (sum, i) => sum + (i.item.price * i.quantity));
+      _cart.fold(0.0, (sum, i) => sum + i.totalPrice);
 
   Future<void> _submitOrderToKitchenAndPos() async {
     if (_selectedTableId == null) {
@@ -414,9 +453,13 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
       if (wasExistingOrder) {
         final List<PosCartItem> deltaItems = [];
         for (final cartItem in _cart) {
-          final initMatch = _initialCart
-              .where((initItem) => initItem.item.id == cartItem.item.id)
-              .firstOrNull;
+          final cartAddonNames = cartItem.selectedAddons.map((a) => a.name).toSet();
+          final initMatch = _initialCart.where((initItem) {
+            if (initItem.item.id != cartItem.item.id) return false;
+            final initAddonNames = initItem.selectedAddons.map((a) => a.name).toSet();
+            return cartAddonNames.length == initAddonNames.length &&
+                cartAddonNames.containsAll(initAddonNames);
+          }).firstOrNull;
           final initQty = initMatch?.quantity ?? 0;
           final diff = cartItem.quantity - initQty;
           if (diff > 0) {
@@ -934,13 +977,14 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
                       itemCount: filteredItems.length,
                       itemBuilder: (context, idx) {
                         final item = filteredItems[idx];
-                        final cartMatch = _cart.where((c) => c.item.id == item.id).firstOrNull;
-                        final cartQty = cartMatch?.quantity ?? 0;
+                        final cartItemsForDish = _cart.where((c) => c.item.id == item.id);
+                        final cartQty = cartItemsForDish.fold<int>(0, (sum, c) => sum + c.quantity);
                         return WaiterMenuCard(
                           item: item,
                           cartQuantity: cartQty,
                           onAdd: () => _addItem(item),
-                          onIncrement: () => _incrementByItem(item),
+                          onCustomAdd: () => _onCustomAdd(item),
+                          onIncrement: () => _onCustomAdd(item),
                           onDecrement: () => _decrementByItem(item),
                         );
                       },

@@ -303,7 +303,7 @@ class WaiterCartPanel extends StatelessWidget {
                     final isAlreadySent =
                         initMatch != null && item.quantity <= initMatch.quantity;
 
-                    final lineTotal = item.item.price * item.quantity;
+                    final lineTotal = item.unitPriceWithAddons * item.quantity;
 
                     return Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
@@ -377,7 +377,9 @@ class WaiterCartPanel extends StatelessWidget {
                                 Row(
                                   children: [
                                     Text(
-                                      '₹${item.item.price.toStringAsFixed(0)}',
+                                      item.selectedAddons.isNotEmpty
+                                          ? '₹${item.unitPriceWithAddons.toStringAsFixed(0)} (₹${item.item.price.toStringAsFixed(0)}+₹${item.addonsUnitPrice.toStringAsFixed(0)})'
+                                          : '₹${item.item.price.toStringAsFixed(0)}',
                                       style: TextStyle(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w600,
@@ -422,6 +424,19 @@ class WaiterCartPanel extends StatelessWidget {
                                     ],
                                   ],
                                 ),
+                                if (item.selectedAddons.isNotEmpty) ...[
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    '+ ${item.selectedAddons.map((a) => '${a.name} (+₹${a.price.toStringAsFixed(0)})').join(", ")}',
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF10B981),
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
                               ],
                             ),
                           ),
