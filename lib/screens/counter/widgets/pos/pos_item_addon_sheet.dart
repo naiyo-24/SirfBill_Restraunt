@@ -42,7 +42,10 @@ class _PosItemAddonSheetState extends State<PosItemAddonSheet> {
     final textSecondary = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
     final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
 
-    final availableAddons = widget.item.addons.where((a) => a.isAvailable).toList();
+    // Treat addons without explicit isAvailable false as available
+    final availableAddons = widget.item.addons.isNotEmpty
+        ? widget.item.addons.where((a) => a.isAvailable != false).toList()
+        : <PosMenuItemAddon>[];
     final selectedList = availableAddons.where((a) => _selectedAddonNames.contains(a.name)).toList();
     final extraTotal = selectedList.fold(0.0, (sum, a) => sum + a.price);
 

@@ -15,7 +15,7 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     env:
-      RELEASE_TAG: v1.0.58
+      RELEASE_TAG: v1.0.67
 
     steps:
       - name: Checkout Code

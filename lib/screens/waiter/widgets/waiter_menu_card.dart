@@ -51,12 +51,14 @@ class WaiterMenuCard extends StatelessWidget {
         ? const Color(0xFFF59E0B)
         : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0));
     final imgUrl = item.imageUrl ?? foodImages[item.name];
+    final bool hasAddons = item.addons.isNotEmpty;
+    final VoidCallback primaryAddAction = hasAddons && onCustomAdd != null ? onCustomAdd! : onAdd;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: onAdd,
+        onTap: primaryAddAction,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           decoration: BoxDecoration(
