@@ -412,7 +412,12 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
     final items = _filteredItems;
     final outletName = _tableInfo?['outlet_name']?.toString() ?? 'Restaurant';
     final outletAddress = _tableInfo?['outlet_address']?.toString() ?? '';
-    final outletLogo = _tableInfo?['outlet_logo']?.toString() ?? '';
+    final rawLogo = _tableInfo?['outlet_logo'] ??
+        _tableInfo?['logo_url'] ??
+        _tableInfo?['logo'] ??
+        _tableInfo?['image_url'] ??
+        _tableInfo?['image'];
+    final outletLogo = rawLogo?.toString().trim() ?? '';
     final tableCode = _tableInfo?['table_code']?.toString() ?? 'T1';
     final section = _tableInfo?['section']?.toString() ?? 'Dining Room';
 
@@ -497,5 +502,6 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
           : null,
     );
   }
+  
   
 }

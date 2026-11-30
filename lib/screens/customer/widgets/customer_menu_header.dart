@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../config/api_constants.dart';
 import 'dish_network_image.dart';
 
 class CustomerMenuHeader extends StatelessWidget implements PreferredSizeWidget {
@@ -60,22 +61,30 @@ class CustomerMenuHeader extends StatelessWidget implements PreferredSizeWidget 
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
-                  child: outletLogo.isNotEmpty
-                      ? buildDishNetworkImage(
-                          imageUrl: outletLogo,
-                          width: 44,
-                          height: 44,
-                          placeholderBuilder: () => const Icon(
-                            Icons.restaurant_rounded,
-                            color: Color(0xFF064E3B),
-                            size: 22,
-                          ),
-                        )
-                      : const Icon(
-                          Icons.restaurant_rounded,
-                          color: Color(0xFF064E3B),
-                          size: 22,
-                        ),
+                  child: () {
+                    final logo = outletLogo.trim();
+                    if (logo.isEmpty) {
+                      return const Icon(
+                        Icons.restaurant_rounded,
+                        color: Color(0xFF064E3B),
+                        size: 22,
+                      );
+                    }
+                    final resolved = (logo.startsWith('http://') || logo.startsWith('https://'))
+                        ? logo
+                        : '${ApiConstants.baseUrl}${logo.startsWith('/') ? '' : '/'}$logo';
+
+                    return buildDishNetworkImage(
+                      imageUrl: resolved,
+                      width: 44,
+                      height: 44,
+                      placeholderBuilder: () => const Icon(
+                        Icons.restaurant_rounded,
+                        color: Color(0xFF064E3B),
+                        size: 22,
+                      ),
+                    );
+                  }(),
                 ),
               ),
               const SizedBox(width: 12),
