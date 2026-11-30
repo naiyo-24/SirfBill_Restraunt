@@ -454,29 +454,36 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
                 ? const Center(
                     child: Text('No dishes found in this category.', style: TextStyle(color: Color(0xFF94A3B8))),
                   )
-                : ListView.builder(
-                    controller: _scrollController,
-                    itemCount: items.length > _visibleCount ? _visibleCount + 1 : items.length,
-                    padding: const EdgeInsets.only(bottom: 90),
-                    itemBuilder: (context, idx) {
-                      if (idx >= _visibleCount) {
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 18),
-                          child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF10B981))),
-                        );
-                      }
-                      final item = items[idx];
-                      final itemId = item['id']?.toString() ?? '';
-                      final qty = _getCartQtyForBaseItem(itemId);
-
-                      return CustomerMenuCard(
-                        item: item,
-                        quantity: qty,
-                        onTap: () => _openDetailSheet(item),
-                        onCustomiseTap: () => _openDetailSheet(item),
-                        onQuantityChanged: (newQty) => _handleQuickQuantityChange(item, newQty),
-                      );
+                : RefreshIndicator(
+                    color: const Color(0xFF10B981),
+                    onRefresh: () async {
+                      await _loadData();
                     },
+                    child: ListView.builder(
+                      controller: _scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      itemCount: items.length > _visibleCount ? _visibleCount + 1 : items.length,
+                      padding: const EdgeInsets.only(bottom: 90),
+                      itemBuilder: (context, idx) {
+                        if (idx >= _visibleCount) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 18),
+                            child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF10B981))),
+                          );
+                        }
+                        final item = items[idx];
+                        final itemId = item['id']?.toString() ?? '';
+                        final qty = _getCartQtyForBaseItem(itemId);
+
+                        return CustomerMenuCard(
+                          item: item,
+                          quantity: qty,
+                          onTap: () => _openDetailSheet(item),
+                          onCustomiseTap: () => _openDetailSheet(item),
+                          onQuantityChanged: (newQty) => _handleQuickQuantityChange(item, newQty),
+                        );
+                      },
+                    ),
                   ),
           ),
         ],
@@ -490,4 +497,5 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
           : null,
     );
   }
+  
 }

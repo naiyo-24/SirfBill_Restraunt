@@ -8,7 +8,17 @@ class CustomerDiningService {
   /// Fetches public restaurant & table details by tableId
   static Future<Map<String, dynamic>?> fetchTableInfo(String tableId) async {
     try {
-      final res = await _dio.get('/api/restaurant/customer/table/$tableId');
+      final res = await _dio.get(
+        '/api/restaurant/customer/table/$tableId',
+        queryParameters: {'_t': DateTime.now().millisecondsSinceEpoch},
+        options: Options(
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0',
+          },
+        ),
+      );
       if (res.statusCode == 200 && res.data != null) {
         return Map<String, dynamic>.from(res.data as Map);
       }
@@ -23,7 +33,17 @@ class CustomerDiningService {
     try {
       final res = await _dio.get(
         '/api/restaurant/customer/menu',
-        queryParameters: {'outlet_id': outletId},
+        queryParameters: {
+          'outlet_id': outletId,
+          '_t': DateTime.now().millisecondsSinceEpoch,
+        },
+        options: Options(
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0',
+          },
+        ),
       );
       if (res.statusCode == 200 && res.data != null) {
         return Map<String, dynamic>.from(res.data as Map);
@@ -68,7 +88,17 @@ class CustomerDiningService {
   /// Checks order status for customer view
   static Future<Map<String, dynamic>?> fetchOrderStatus(String orderId) async {
     try {
-      final res = await _dio.get('/api/restaurant/customer/orders/$orderId');
+      final res = await _dio.get(
+        '/api/restaurant/customer/orders/$orderId',
+        queryParameters: {'_t': DateTime.now().millisecondsSinceEpoch},
+        options: Options(
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0',
+          },
+        ),
+      );
       if (res.statusCode == 200 && res.data != null) {
         return Map<String, dynamic>.from(res.data as Map);
       }
@@ -81,7 +111,17 @@ class CustomerDiningService {
   /// Fetches active table order if any
   static Future<Map<String, dynamic>?> fetchTableActiveOrder(String tableId) async {
     try {
-      final res = await _dio.get('/api/restaurant/customer/table/$tableId/active-order');
+      final res = await _dio.get(
+        '/api/restaurant/customer/table/$tableId/active-order',
+        queryParameters: {'_t': DateTime.now().millisecondsSinceEpoch},
+        options: Options(
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0',
+          },
+        ),
+      );
       if (res.statusCode == 200 && res.data != null) {
         return Map<String, dynamic>.from(res.data as Map);
       }
