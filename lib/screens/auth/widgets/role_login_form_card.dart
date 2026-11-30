@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../services/auth_service.dart';
 
 class RoleLoginFormCard extends StatefulWidget {
@@ -105,6 +106,9 @@ class _RoleLoginFormCardState extends State<RoleLoginFormCard> {
       final userId = _userIdController.text.trim();
       final password = _passwordController.text.trim();
 
+      // Trigger browser password manager prompt (Google Password Manager / Keychain)
+      TextInput.finishAutofillContext(shouldSave: true);
+
       await AuthService.saveRememberedCredentials(
         roleName: widget.roleName,
         userId: userId,
@@ -143,7 +147,8 @@ class _RoleLoginFormCardState extends State<RoleLoginFormCard> {
       ),
       child: Form(
         key: _formKey,
-        child: Column(
+        child: AutofillGroup(
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (!isCompact) ...[

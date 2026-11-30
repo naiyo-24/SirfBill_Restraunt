@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../utils/url_cleaner_stub.dart'
     if (dart.library.js_interop) '../utils/url_cleaner_web.dart';
+import '../utils/initial_route_resolver.dart';
 import 'package:go_router/go_router.dart';
 
 import '../screens/splash/splash_screen.dart';
@@ -28,7 +29,7 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
 
 final goRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
-  initialLocation: '/splash',
+  initialLocation: getInitialAppRoute(),
   redirect: (BuildContext context, GoRouterState state) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');

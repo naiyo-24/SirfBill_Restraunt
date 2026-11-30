@@ -37,8 +37,10 @@ void main() async {
     await dotenv.load(fileName: ".env");
   } catch (_) {}
   await ApiConstants.init();
-  // Always clear previous session on app launch so closing the app automatically logs out
-  await AuthService.logout();
+  // On desktop native (EXE/macOS), clear prior runtime session so closing app requires login
+  if (!kIsWeb) {
+    await AuthService.logout();
+  }
   runApp(const ProviderScope(child: SirfBillApp()));
 }
 
@@ -57,11 +59,15 @@ class _SirfBillAppState extends ConsumerState<SirfBillApp> {
     super.initState();
     _lifecycleListener = AppLifecycleListener(
       onExitRequested: () async {
-        await AuthService.logout();
+        if (!kIsWeb) {
+          await AuthService.logout();
+        }
         return AppExitResponse.exit;
       },
       onDetach: () {
-        AuthService.logout();
+        if (!kIsWeb) {
+          AuthService.logout();
+        }
       },
     );
   }
