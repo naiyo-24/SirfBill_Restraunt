@@ -8,6 +8,7 @@ import 'package:sirfbill_restaurant/screens/counter/widgets/pos/pos_menu_card.da
 
 import '../../models/restaurant_pos_models.dart';
 import '../../providers/counter_providers.dart';
+import '../../providers/menu_management_provider.dart';
 import '../../providers/restaurant_order_provider.dart';
 import '../../providers/restaurant_pos_provider.dart';
 import '../../providers/restaurant_table_provider.dart';
@@ -16,7 +17,9 @@ import '../../services/shop_service.dart';
 import '../../services/shop_settings_service.dart';
 import '../../services/windows_auto_updater.dart';
 import '../../utils/app_image_cache_manager.dart';
+import '../../widgets/app_toast.dart';
 import 'widgets/pos/pos_cart_panel.dart';
+import 'widgets/pos/pos_item_addon_sheet.dart';
 import 'widgets/pos/pos_menu_section.dart';
 import 'widgets/pos/pos_top_bar.dart';
 
@@ -135,13 +138,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
     await ref.read(restaurantTableProvider.notifier).loadTables();
     if (mounted) {
       setState(() => _tables = ref.read(restaurantTableProvider).tables);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Table statuses refreshed.'),
-          duration: Duration(milliseconds: 1200),
-          backgroundColor: Color(0xFF10B981),
-        ),
-      );
+      AppToast.success(context, 'Table statuses refreshed.');
     }
   }
 
@@ -242,13 +239,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
 
         if (mounted && showFeedback) {
           final tableLabel = targetTable?.label ?? 'Table $tableId';
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Loaded active order for $tableLabel (${activeOrder['order_number']})'),
-              duration: const Duration(seconds: 2),
-              backgroundColor: const Color(0xFF10B981),
-            ),
-          );
+          AppToast.success(context, 'Loaded active order for $tableLabel (${activeOrder['order_number']})');
         }
         return;
       }
@@ -277,13 +268,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
 
       if (mounted && showFeedback) {
         final tableLabel = targetTable?.label ?? 'Table $tableId';
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Loaded active order for $tableLabel (${matchingLiveOrder.orderNumber})'),
-            duration: const Duration(seconds: 2),
-            backgroundColor: const Color(0xFF10B981),
-          ),
-        );
+        AppToast.success(context, 'Loaded active order for $tableLabel (${matchingLiveOrder.orderNumber})');
       }
       return;
     }
@@ -316,7 +301,13 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < 700;
 
-    final filteredItems = _catalog.where((item) {
+    // Synchronize catalog with live menu management state if available
+    final menuItemsFromProvider = ref.watch(menuManagementProvider.select((s) => s.items));
+    final liveCatalog = menuItemsFromProvider.isNotEmpty
+        ? menuItemsFromProvider
+        : _catalog;
+
+    final filteredItems = liveCatalog.where((item) {
       final matchesCategory = posState.activeCategoryId == 'all' ||
           item.categoryId == posState.activeCategoryId;
       final query = posState.searchQuery.trim().toLowerCase();
@@ -331,10 +322,20 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
       isLoading: _isLoading,
       activeCategoryId: posState.activeCategoryId,
       categories: _categories,
-      catalog: _catalog,
+      catalog: liveCatalog,
       filteredItems: filteredItems,
       onSelectCategory: posNotifier.setCategory,
-      onAddItem: (item) => posNotifier.addItem(item),
+      onAddItem: (item) {
+        if (item.addons.isNotEmpty) {
+          PosItemAddonSheet.show(
+            context,
+            item: item,
+            onConfirm: (selectedAddons) => posNotifier.addItem(item, addons: selectedAddons),
+          );
+        } else {
+          posNotifier.addItem(item);
+        }
+      },
       onReloadMenu: _loadMenuData,
     );
 

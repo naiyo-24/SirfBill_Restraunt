@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../models/subscription_plan_models.dart';
 import '../services/subscription_api_service.dart';
 import '../services/razorpay_gateway_service.dart';
+import '../../../../widgets/app_toast.dart';
 
 class SubscriptionCheckoutDialog extends StatefulWidget {
   final SubscriptionPlanItem plan;
@@ -151,24 +152,7 @@ class _SubscriptionCheckoutDialogState extends State<SubscriptionCheckoutDialog>
         if (mounted) {
           widget.onSuccess(updatedStatus);
           Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  const Icon(Icons.verified_rounded, color: Colors.white, size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Payment Verified! Plan: ${updatedStatus.planName} (+${widget.plan.durationDays} Days)',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
-              ),
-              backgroundColor: const Color(0xFF10B981),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
+          AppToast.success(context, 'Payment Verified! Plan: ${updatedStatus.planName} (+${widget.plan.durationDays} Days)');
         }
       }
     } catch (e) {
@@ -380,12 +364,7 @@ class _SubscriptionCheckoutDialogState extends State<SubscriptionCheckoutDialog>
                             } else {
                               if (mounted) {
                                 // ignore: use_build_context_synchronously
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('No verified payment detected for this order yet.'),
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
+                                AppToast.warning(context, 'No verified payment detected for this order yet.');
                               }
                             }
                           },

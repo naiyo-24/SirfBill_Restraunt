@@ -15,6 +15,7 @@ import 'widgets/kitchen/kitchen_report_export_helper.dart';
 import 'widgets/kitchen/kot_receipt_preview_modal.dart';
 import 'widgets/kitchen/new_order_alert_modal.dart';
 import '../../models/restaurant_pos_models.dart';
+import '../../widgets/app_toast.dart';
 import '../../widgets/exit_confirmation_dialog.dart';
 
 class KitchenDisplayScreen extends ConsumerStatefulWidget {
@@ -110,12 +111,7 @@ class _KitchenDisplayScreenState extends ConsumerState<KitchenDisplayScreen> {
   void _toggleSound() {
     ref.read(kitchenDisplayProvider.notifier).toggleSound();
     final isSound = ref.read(kitchenDisplayProvider).isSoundEnabled;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(isSound ? 'KDS Sound alerts enabled' : 'KDS Sound alerts muted'),
-        duration: const Duration(seconds: 1),
-      ),
-    );
+    AppToast.info(context, isSound ? 'KDS Sound alerts enabled' : 'KDS Sound alerts muted');
   }
 
   Future<void> _handleExitStandalone() async {
@@ -258,13 +254,7 @@ class _KitchenDisplayScreenState extends ConsumerState<KitchenDisplayScreen> {
               _loadRestaurantInfo();
               await kdsNotifier.loadTickets();
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('KDS refreshed with live kitchen orders!'),
-                    duration: Duration(seconds: 1),
-                    backgroundColor: Color(0xFF10B981),
-                  ),
-                );
+                AppToast.success(context, 'KDS refreshed with live kitchen orders!');
               }
             },
             onExport: () {

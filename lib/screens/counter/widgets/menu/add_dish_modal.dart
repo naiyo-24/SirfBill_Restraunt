@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../../../models/restaurant_pos_models.dart';
 import '../../../../services/inventory_service.dart';
+import '../../../../widgets/app_toast.dart';
+import 'menu_item_addons_editor.dart';
 
 class AddDishModal extends StatefulWidget {
   final List<MenuCategory> categories;
@@ -34,6 +36,7 @@ class _AddDishModalState extends State<AddDishModal> {
   bool _isAvailable = true;
   bool _isVeg = true;
   bool _isCustomShortCode = false;
+  List<PosMenuItemAddon> _addons = [];
 
   // Image source mode: 0 = Upload File, 1 = Image Link / URL
   int _imageMode = 0;
@@ -87,6 +90,7 @@ class _AddDishModalState extends State<AddDishModal> {
     _selectedBadge = d?.badge;
     _isAvailable = d?.isAvailable ?? true;
     _isVeg = d?.isVeg ?? true;
+    _addons = d?.addons != null ? List.from(d!.addons) : [];
 
     // If initial dish has an image URL, default to Image Link mode
     if (d?.imageUrl != null && d!.imageUrl!.isNotEmpty) {
@@ -106,9 +110,7 @@ class _AddDishModalState extends State<AddDishModal> {
 
         if (fileBytes == null || fileBytes.isEmpty) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Could not read image file data.'), backgroundColor: Colors.red),
-            );
+            AppToast.error(context, 'Could not read image file data.');
           }
           return;
         }
@@ -126,17 +128,13 @@ class _AddDishModalState extends State<AddDishModal> {
             _imageUrlController.text = uploadedUrl;
             _isUploadingImage = false;
           });
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Image uploaded successfully!'), backgroundColor: Color(0xFF10B981)),
-          );
+          AppToast.success(context, 'Image uploaded successfully!');
         }
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isUploadingImage = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Upload failed: $e'), backgroundColor: Colors.red),
-        );
+        AppToast.error(context, 'Upload failed: $e');
       }
     }
   }
@@ -719,6 +717,13 @@ class _AddDishModalState extends State<AddDishModal> {
                     contentPadding: EdgeInsets.zero,
                     onChanged: (val) => setState(() => _isAvailable = val),
                   ),
+                  const SizedBox(height: 14),
+
+                  // Add-ons Manager
+                  MenuItemAddonsEditor(
+                    initialAddons: _addons,
+                    onChanged: (updated) => _addons = updated,
+                  ),
                   const SizedBox(height: 16),
 
                   // Save Action
@@ -745,6 +750,7 @@ class _AddDishModalState extends State<AddDishModal> {
                             badge: _selectedBadge,
                             isAvailable: _isAvailable,
                             isVeg: _isVeg,
+                            addons: _addons,
                           );
                           widget.onSave(dish);
                           Navigator.pop(context);

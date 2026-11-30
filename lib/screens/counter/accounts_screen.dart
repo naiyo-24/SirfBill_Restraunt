@@ -13,6 +13,7 @@ import 'widgets/accounts/accounts_tabs_card.dart';
 import 'widgets/accounts/accounts_right_panel.dart';
 import 'widgets/accounts/transactions_view.dart';
 import 'widgets/accounts/add_transaction_dialog.dart';
+import '../../widgets/app_toast.dart';
 
 class AccountsScreen extends ConsumerStatefulWidget {
   const AccountsScreen({super.key});
@@ -123,15 +124,11 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
         await ExportService.exportToCSV(exportData, filename);
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Export successful!')),
-        );
+        AppToast.success(context, 'Export successful!');
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export failed: $e')),
-        );
+        AppToast.error(context, 'Export failed: $e');
       }
     }
   }

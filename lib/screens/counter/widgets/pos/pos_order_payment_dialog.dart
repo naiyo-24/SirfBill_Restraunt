@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../models/restaurant_pos_models.dart';
 import '../../../../providers/restaurant_pos_provider.dart';
 import '../../../../services/shop_service.dart';
+import '../../../../widgets/app_toast.dart';
 import 'pos_cash_card_note.dart';
 import 'pos_pay_chip.dart';
 import 'pos_upi_qr_card.dart';
@@ -40,12 +41,7 @@ class _PosOrderPaymentDialogState extends ConsumerState<PosOrderPaymentDialog> {
 
   void _onConfirmSettlement() {
     if (widget.state.cart.isEmpty || widget.state.grandTotal <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Cannot settle: Cart is empty or payable amount is ₹0.'),
-          backgroundColor: Color(0xFFEF4444),
-        ),
-      );
+      AppToast.warning(context, 'Cannot settle: Cart is empty or payable amount is ₹0.');
       return;
     }
     final selectedMode = _selectedMode;

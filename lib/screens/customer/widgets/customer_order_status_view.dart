@@ -4,6 +4,7 @@ import 'package:printing/printing.dart';
 import '../../../../models/restaurant_pos_models.dart';
 import '../../../../services/restaurant/customer_dining_service.dart';
 import '../../../../utils/restaurant_bill_pdf_generator.dart';
+import 'customer_feedback_dialog.dart';
 
 class CustomerOrderStatusView extends StatefulWidget {
   final Map<String, dynamic> initialOrder;
@@ -107,8 +108,12 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
       await Printing.sharePdf(bytes: pdfBytes, filename: 'Receipt_$orderNumber.pdf');
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not download bill: $e'), backgroundColor: const Color(0xFFEF4444)),
+        CustomerFeedbackDialog.showError(
+          context,
+          title: 'Download Bill Failed',
+          error: e,
+          message: 'Unable to generate bill receipt at this time. Please request a printed bill from restaurant staff.',
+          buttonText: 'OK',
         );
       }
     } finally {

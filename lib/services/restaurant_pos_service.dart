@@ -36,6 +36,7 @@ class RestaurantPosService {
     String? imageUrl,
     bool isVeg = true,
     String? outletId,
+    List<PosMenuItemAddon> addons = const [],
   }) =>
       RestaurantMenuService.createMenuItem(
         name: name,
@@ -47,6 +48,7 @@ class RestaurantPosService {
         imageUrl: imageUrl,
         isVeg: isVeg,
         outletId: outletId,
+        addons: addons,
       );
 
   static Future<bool> updateMenuItem(PosMenuItem item) =>

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../services/admin_staff_service.dart';
 import '../../../services/shop_service.dart';
+import '../../../widgets/app_toast.dart';
 
 class AddStaffUserDialog extends StatefulWidget {
   final RestaurantStaffUser? existingUser;
@@ -123,13 +124,7 @@ class _AddStaffUserDialogState extends State<AddStaffUserDialog> {
   }
 
   void _showWarning(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg),
-        backgroundColor: const Color(0xFFEF4444),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    AppToast.warning(context, msg);
   }
 
   @override

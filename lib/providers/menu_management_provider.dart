@@ -142,6 +142,7 @@ class MenuManagementNotifier extends Notifier<MenuManagementState> {
     String? description,
     String? imageUrl,
     bool isVeg = true,
+    List<PosMenuItemAddon> addons = const [],
   }) async {
     String? outletId;
     try {
@@ -158,6 +159,7 @@ class MenuManagementNotifier extends Notifier<MenuManagementState> {
       imageUrl: imageUrl,
       isVeg: isVeg,
       outletId: outletId,
+      addons: addons,
     );
 
     if (backendDish != null) {
@@ -175,6 +177,7 @@ class MenuManagementNotifier extends Notifier<MenuManagementState> {
         imageUrl: imageUrl,
         isAvailable: true,
         isVeg: isVeg,
+        addons: addons,
       );
       state = state.copyWith(items: [...state.items, newItem]);
     }

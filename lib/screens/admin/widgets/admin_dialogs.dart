@@ -11,6 +11,7 @@ import 'branch_dialog/step_02_address_contact_section.dart';
 import 'branch_dialog/step_03_operating_settings_section.dart';
 import 'branch_dialog/step_04_billing_tax_section.dart';
 import 'branch_dialog/step_05_staff_permissions_section.dart';
+import '../../../../widgets/app_toast.dart';
 
 export 'add_staff_user_dialog.dart';
 
@@ -180,13 +181,7 @@ class _AddBranchDialogState extends State<AddBranchDialog> with SingleTickerProv
           _logoUrl = uploadedUrl;
           _isUploadingLogo = false;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Branch logo uploaded successfully! Remember to save profile.'),
-            backgroundColor: Color(0xFF10B981),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        AppToast.success(context, 'Branch logo uploaded successfully! Remember to save profile.');
       }
     } catch (e) {
       if (mounted) {
@@ -321,13 +316,7 @@ class _AddBranchDialogState extends State<AddBranchDialog> with SingleTickerProv
   }
 
   void _showWarning(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg),
-        backgroundColor: const Color(0xFFEF4444),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    AppToast.warning(context, msg);
   }
 
   @override

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../utils/bluetooth_thermal_printer_service.dart';
 import '../../../../utils/lan_thermal_printer_service.dart';
 import '../../../../utils/usb_thermal_printer_service.dart';
+import '../../../../widgets/app_toast.dart';
 
 /// Modal dialog allowing cashiers to configure their default thermal receipt printer
 /// across USB (OTG), LAN (Wi-Fi / Ethernet), and Bluetooth (BT).
@@ -81,12 +82,7 @@ class _ThermalPrinterSettingsDialogState extends State<ThermalPrinterSettingsDia
     }
     if (mounted) {
       Navigator.pop(context, true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Printer settings saved successfully!'),
-          backgroundColor: Color(0xFF10B981),
-        ),
-      );
+      AppToast.success(context, 'Printer settings saved successfully!');
     }
   }
 

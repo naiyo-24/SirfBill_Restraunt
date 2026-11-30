@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../providers/counter_providers.dart';
 import '../../../../providers/restaurant_pos_provider.dart';
 import '../../../../services/customer_service.dart';
+import '../../../../widgets/app_toast.dart';
 
 class CustomerDialog extends ConsumerStatefulWidget {
   final RestaurantPosNotifier notifier;
@@ -36,15 +37,11 @@ class _CustomerDialogState extends ConsumerState<CustomerDialog> {
     final name = _nameCtrl.text.trim();
     final phone = _phoneCtrl.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter customer name')),
-      );
+      AppToast.warning(context, 'Please enter customer name');
       return;
     }
     if (phone.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter customer phone number')),
-      );
+      AppToast.warning(context, 'Please enter customer phone number');
       return;
     }
 
@@ -64,22 +61,12 @@ class _CustomerDialogState extends ConsumerState<CustomerDialog> {
 
       if (mounted) {
         Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Customer "$name" added and linked!'),
-            backgroundColor: const Color(0xFF10B981),
-          ),
-        );
+        AppToast.success(context, 'Customer "$name" added and linked!');
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isSaving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
+        AppToast.error(context, e.toString().replaceAll('Exception: ', ''));
       }
     }
   }

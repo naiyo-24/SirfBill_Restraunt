@@ -30,8 +30,11 @@ class KotPrinterHelper {
     // Consolidate identical items in the KOT
     final List<PosCartItem> consolidatedItems = [];
     for (final it in items) {
+      final itAddonNames = it.selectedAddons.map((a) => a.name).join(',');
       final idx = consolidatedItems.indexWhere((c) =>
-          c.item.name == it.item.name && (c.notes ?? '') == (it.notes ?? ''));
+          c.item.name == it.item.name &&
+          (c.notes ?? '') == (it.notes ?? '') &&
+          c.selectedAddons.map((a) => a.name).join(',') == itAddonNames);
       if (idx >= 0) {
         consolidatedItems[idx] = consolidatedItems[idx].copyWith(
           quantity: consolidatedItems[idx].quantity + it.quantity,
@@ -129,6 +132,14 @@ class KotPrinterHelper {
                           ),
                         ],
                       ),
+                      if (it.selectedAddons.isNotEmpty)
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.only(left: 14),
+                          child: pw.Text(
+                            '+ ${it.selectedAddons.map((a) => a.name).join(", ")}',
+                            style: pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold),
+                          ),
+                        ),
                       if (it.notes != null && it.notes!.isNotEmpty)
                         pw.Padding(
                           padding: const pw.EdgeInsets.only(left: 14),

@@ -5,6 +5,7 @@ import 'package:printing/printing.dart';
 import '../../../../../utils/bluetooth_thermal_printer_service.dart';
 import '../../../../../utils/lan_thermal_printer_service.dart';
 import '../../../../../utils/usb_thermal_printer_service.dart';
+import '../../../../../widgets/app_toast.dart';
 
 /// Central dispatcher for thermal receipt printing across USB, LAN, and Bluetooth.
 class ThermalPrintDispatcher {
@@ -68,12 +69,7 @@ class ThermalPrintDispatcher {
       }
       if (addr == null || addr.isEmpty) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('No Bluetooth printer selected. Please configure in Setup.'),
-              backgroundColor: Colors.orange,
-            ),
-          );
+          AppToast.warning(context, 'No Bluetooth printer selected. Please configure in Setup.');
         }
         return false;
       }
@@ -89,12 +85,7 @@ class ThermalPrintDispatcher {
       targetLabel = 'USB Printer';
       if (usbPrinters.isEmpty) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('No USB thermal printer detected. Connect via OTG or switch mode in Setup.'),
-              backgroundColor: Colors.orange,
-            ),
-          );
+          AppToast.warning(context, 'No USB thermal printer detected. Connect via OTG or switch mode in Setup.');
         }
         return false;
       }
@@ -106,12 +97,11 @@ class ThermalPrintDispatcher {
     }
 
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(success ? 'Receipt printed via $targetLabel!' : 'Print failed. Check $targetLabel connection.'),
-          backgroundColor: success ? const Color(0xFF10B981) : Colors.redAccent,
-        ),
-      );
+      if (success) {
+        AppToast.success(context, 'Receipt printed via $targetLabel!');
+      } else {
+        AppToast.error(context, 'Print failed. Check $targetLabel connection.');
+      }
     }
     return success;
   }
@@ -158,12 +148,7 @@ class ThermalPrintDispatcher {
       }
       if (addr == null || addr.isEmpty) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('No Bluetooth printer selected. Please configure in Setup.'),
-              backgroundColor: Colors.orange,
-            ),
-          );
+          AppToast.warning(context, 'No Bluetooth printer selected. Please configure in Setup.');
         }
         return false;
       }
@@ -178,12 +163,7 @@ class ThermalPrintDispatcher {
       targetLabel = 'USB Printer';
       if (usbPrinters.isEmpty) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('No USB thermal printer detected. Connect via OTG or switch mode in Setup.'),
-              backgroundColor: Colors.orange,
-            ),
-          );
+          AppToast.warning(context, 'No USB thermal printer detected. Connect via OTG or switch mode in Setup.');
         }
         return false;
       }
@@ -195,12 +175,11 @@ class ThermalPrintDispatcher {
     }
 
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(success ? 'Both KOT & Bill printed via $targetLabel!' : 'Print failed. Check $targetLabel.'),
-          backgroundColor: success ? const Color(0xFF10B981) : Colors.redAccent,
-        ),
-      );
+      if (success) {
+        AppToast.success(context, 'Both KOT & Bill printed via $targetLabel!');
+      } else {
+        AppToast.error(context, 'Print failed. Check $targetLabel.');
+      }
     }
     return success;
   }

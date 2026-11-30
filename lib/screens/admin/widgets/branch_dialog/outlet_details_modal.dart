@@ -7,6 +7,7 @@ import 'outlet_edit_credential_dialog.dart';
 import 'outlet_modal_header.dart';
 import 'outlet_profile_tab.dart';
 import 'outlet_station_card.dart';
+import '../../../../widgets/app_toast.dart';
 
 class OutletDetailsModal extends StatefulWidget {
   final Shop outlet;
@@ -140,23 +141,11 @@ class _OutletDetailsModalState extends State<OutletDetailsModal> with SingleTick
           await _loadOutletCredentials();
           widget.onCredentialsUpdated();
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('$moduleTitle login credentials updated successfully!'),
-                backgroundColor: const Color(0xFF10B981),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
+            AppToast.success(context, '$moduleTitle login credentials updated successfully!');
           }
         } catch (e) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Failed to update credentials: $e'),
-                backgroundColor: const Color(0xFFEF4444),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
+            AppToast.error(context, 'Failed to update credentials: $e');
           }
         } finally {
           if (mounted) setState(() => _isSavingCredentials = false);
@@ -167,14 +156,7 @@ class _OutletDetailsModalState extends State<OutletDetailsModal> with SingleTick
 
   void _copyToClipboard(String text, String label) {
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$label copied to clipboard!'),
-        backgroundColor: const Color(0xFF6366F1),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    AppToast.info(context, '$label copied to clipboard!');
   }
 
   @override

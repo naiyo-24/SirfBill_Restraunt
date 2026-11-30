@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../../models/hardware_product_model.dart';
 import '../../../services/hardware/hardware_service.dart';
 import 'admin_hardware_dialogs.dart';
+import '../../../../widgets/app_toast.dart';
 
 class AdminHardwareTab extends StatefulWidget {
   final Color cardBg;
@@ -95,9 +96,7 @@ class _AdminHardwareTabState extends State<AdminHardwareTab> {
       await HardwareService.seedCatalog();
       await _loadHardwareData();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Hardware catalog seeded successfully!'), backgroundColor: Color(0xFF10B981)),
-        );
+        AppToast.success(context, 'Hardware catalog seeded successfully!');
       }
     }
   }
@@ -124,9 +123,7 @@ class _AdminHardwareTabState extends State<AdminHardwareTab> {
       if (ok) {
         _loadHardwareData();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Product deactivated.'), backgroundColor: Colors.orange),
-          );
+          AppToast.warning(context, 'Product deactivated.');
         }
       }
     }

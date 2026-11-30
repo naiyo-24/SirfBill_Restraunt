@@ -14,6 +14,7 @@ import 'widgets/orders/order_filter_header.dart';
 import 'widgets/orders/order_report_export_helper.dart';
 import 'widgets/orders/order_detail_modal.dart';
 import 'widgets/pos/pos_bill_receipt_modal.dart';
+import '../../widgets/app_toast.dart';
 
 class OrderManagementScreen extends ConsumerWidget {
   const OrderManagementScreen({super.key});
@@ -156,9 +157,7 @@ class OrderManagementScreen extends ConsumerWidget {
 
   void _showOrderKotDialog(BuildContext context, RestaurantOrder order) {
     if (order.items.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Order has no items for KOT.')),
-      );
+      AppToast.warning(context, 'Order has no items for KOT.');
       return;
     }
 
@@ -202,12 +201,7 @@ class OrderManagementScreen extends ConsumerWidget {
   }
 
   Future<void> _printOrderBill(BuildContext context, RestaurantOrder order) async {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Opening Print Dialog for ${order.orderNumber}...'),
-        duration: const Duration(seconds: 1),
-      ),
-    );
+    AppToast.info(context, 'Opening Print Dialog for ${order.orderNumber}...');
 
     // 1. Try to fetch official backend thermal bill PDF bytes
     Uint8List? thermalPdfBytes = await RestaurantPosService.fetchBackendBillPdfBytes(order.id);

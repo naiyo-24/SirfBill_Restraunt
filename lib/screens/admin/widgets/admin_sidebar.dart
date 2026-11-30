@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../services/windows_auto_updater.dart';
 import '../../counter/widgets/about/about_us_dialog.dart';
 import '../../counter/widgets/dashboard/sidebar_nav_item.dart';
+import '../../../../widgets/app_toast.dart';
 
 class AdminSidebar extends StatelessWidget {
   final bool isDesktop;
@@ -247,13 +248,13 @@ class AdminSidebar extends StatelessWidget {
                         return InkWell(
                           borderRadius: BorderRadius.circular(12),
                           onTap: () async {
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Checking for updates...'), duration: Duration(seconds: 1)));
+                            AppToast.info(context, 'Checking for updates...');
                             final updateInfo = await WindowsAutoUpdater.checkForUpdate();
                             if (context.mounted) {
                               if (updateInfo != null) {
                                 WindowsAutoUpdater.showUpdateDialog(context, updateInfo);
                               } else {
-                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('SirfBill v$currentVersion is up to date!'), backgroundColor: const Color(0xFF166534)));
+                                AppToast.success(context, 'SirfBill v$currentVersion is up to date!');
                               }
                             }
                           },
@@ -288,12 +289,7 @@ class AdminSidebar extends StatelessWidget {
                         icon: const Icon(Icons.system_update_rounded, color: Color(0xFF166534), size: 22),
                         tooltip: 'Check for Updates',
                         onPressed: () async {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Checking for updates...'),
-                              duration: Duration(seconds: 1),
-                            ),
-                          );
+                          AppToast.info(context, 'Checking for updates...');
                           final updateInfo = await WindowsAutoUpdater.checkForUpdate();
                           if (context.mounted && updateInfo != null) {
                             WindowsAutoUpdater.showUpdateDialog(context, updateInfo);

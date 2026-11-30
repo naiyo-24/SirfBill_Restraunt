@@ -9,6 +9,7 @@ import 'widgets/tables/table_card.dart';
 import 'widgets/tables/table_filter_header.dart';
 import 'widgets/tables/add_table_dialog.dart';
 import 'widgets/tables/table_detail_modal.dart';
+import '../../widgets/app_toast.dart';
 
 class TableManagementScreen extends ConsumerStatefulWidget {
   const TableManagementScreen({super.key});
@@ -201,9 +202,7 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
             floor: data.floor,
           );
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Table ${data.label} created successfully on ${data.floor}!')),
-            );
+            AppToast.success(context, 'Table ${data.label} created successfully on ${data.floor}!');
           }
         },
       ),
@@ -229,9 +228,7 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
             floor: data.floor,
           );
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Table ${data.label} updated successfully!')),
-            );
+            AppToast.success(context, 'Table ${data.label} updated successfully!');
           }
         },
       ),
@@ -260,9 +257,7 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
         onEdit: () => _showEditTableDialog(context, table, tableNotifier, floors),
         onDelete: () {
           tableNotifier.deleteTable(table.id);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Table ${table.label} removed.')),
-          );
+          AppToast.info(context, 'Table ${table.label} removed.');
         },
       ),
     );

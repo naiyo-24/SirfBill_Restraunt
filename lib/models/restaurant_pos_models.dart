@@ -86,6 +86,46 @@ class MenuCategory {
   }
 }
 
+class PosMenuItemAddon {
+  final String name;
+  final double price;
+  final bool isAvailable;
+
+  const PosMenuItemAddon({
+    required this.name,
+    required this.price,
+    this.isAvailable = true,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'price': price,
+        'is_available': isAvailable,
+      };
+
+  factory PosMenuItemAddon.fromJson(Map<String, dynamic> json) {
+    return PosMenuItemAddon(
+      name: json['name']?.toString() ?? '',
+      price: (json['price'] is num)
+          ? (json['price'] as num).toDouble()
+          : (double.tryParse(json['price']?.toString() ?? '0') ?? 0.0),
+      isAvailable: json['is_available'] == null ? true : (json['is_available'] == true || json['is_available'].toString() == 'true'),
+    );
+  }
+
+  PosMenuItemAddon copyWith({
+    String? name,
+    double? price,
+    bool? isAvailable,
+  }) {
+    return PosMenuItemAddon(
+      name: name ?? this.name,
+      price: price ?? this.price,
+      isAvailable: isAvailable ?? this.isAvailable,
+    );
+  }
+}
+
 class PosMenuItem {
   final String id;
   final String name;
@@ -98,6 +138,7 @@ class PosMenuItem {
   final bool isAvailable;
   final bool isVeg; // true: Veg, false: Non-Veg
   final String? description;
+  final List<PosMenuItemAddon> addons;
 
   const PosMenuItem({
     required this.id,
@@ -111,6 +152,7 @@ class PosMenuItem {
     this.isAvailable = true,
     this.isVeg = true,
     this.description,
+    this.addons = const [],
   });
 
   PosMenuItem copyWith({
@@ -125,6 +167,7 @@ class PosMenuItem {
     bool? isAvailable,
     bool? isVeg,
     String? description,
+    List<PosMenuItemAddon>? addons,
   }) {
     return PosMenuItem(
       id: id ?? this.id,
@@ -138,6 +181,7 @@ class PosMenuItem {
       isAvailable: isAvailable ?? this.isAvailable,
       isVeg: isVeg ?? this.isVeg,
       description: description ?? this.description,
+      addons: addons ?? this.addons,
     );
   }
 }
@@ -147,27 +191,35 @@ class PosCartItem {
   final int quantity;
   final String? notes; // e.g. "Medium Spicy, Extra Mint Sauce"
   final List<String> modifiers;
+  final List<PosMenuItemAddon> selectedAddons;
 
   const PosCartItem({
     required this.item,
     this.quantity = 1,
     this.notes,
     this.modifiers = const [],
+    this.selectedAddons = const [],
   });
 
-  double get totalPrice => item.price * quantity;
+  double get addonsUnitPrice => selectedAddons.fold(0.0, (sum, a) => sum + a.price);
+
+  double get unitPriceWithAddons => item.price + addonsUnitPrice;
+
+  double get totalPrice => unitPriceWithAddons * quantity;
 
   PosCartItem copyWith({
     PosMenuItem? item,
     int? quantity,
     String? notes,
     List<String>? modifiers,
+    List<PosMenuItemAddon>? selectedAddons,
   }) {
     return PosCartItem(
       item: item ?? this.item,
       quantity: quantity ?? this.quantity,
       notes: notes ?? this.notes,
       modifiers: modifiers ?? this.modifiers,
+      selectedAddons: selectedAddons ?? this.selectedAddons,
     );
   }
 }

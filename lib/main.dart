@@ -98,6 +98,11 @@ class _SirfBillAppState extends ConsumerState<SirfBillApp> {
         cardColor: Colors.white,
         useMaterial3: true,
         pageTransitionsTheme: noSwipePageTransitionsTheme,
+        snackBarTheme: SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          elevation: 10,
+        ),
       ),
       darkTheme: ThemeData(
         scaffoldBackgroundColor: const Color(0xFF0F172A),
@@ -105,6 +110,11 @@ class _SirfBillAppState extends ConsumerState<SirfBillApp> {
         cardColor: const Color(0xFF1E293B),
         useMaterial3: true,
         pageTransitionsTheme: noSwipePageTransitionsTheme,
+        snackBarTheme: SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          elevation: 10,
+        ),
       ),
       routerConfig: goRouter,
       builder: (context, child) =>

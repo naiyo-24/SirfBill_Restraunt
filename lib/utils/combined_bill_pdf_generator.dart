@@ -329,11 +329,22 @@ class CombinedBillPdfGenerator {
                     ],
                   ),
                   ...consolidatedItems.map((ci) {
+                    final hasAddons = ci.selectedAddons.isNotEmpty;
                     return pw.TableRow(
                       children: [
                         pw.Padding(
                           padding: const pw.EdgeInsets.symmetric(vertical: 1.5),
-                          child: pw.Text(ci.item.name, style: const pw.TextStyle(fontSize: 7.5)),
+                          child: pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.start,
+                            children: [
+                              pw.Text(ci.item.name, style: const pw.TextStyle(fontSize: 7.5)),
+                              if (hasAddons)
+                                pw.Text(
+                                  '+ ${ci.selectedAddons.map((a) => "${a.name} (Rs.${a.price.toStringAsFixed(0)})").join(", ")}',
+                                  style: pw.TextStyle(fontSize: 6.0, fontWeight: pw.FontWeight.bold),
+                                ),
+                            ],
+                          ),
                         ),
                         pw.Padding(
                           padding: const pw.EdgeInsets.symmetric(vertical: 1.5),
@@ -341,7 +352,18 @@ class CombinedBillPdfGenerator {
                         ),
                         pw.Padding(
                           padding: const pw.EdgeInsets.symmetric(vertical: 1.5),
-                          child: pw.Text(ci.item.price.toStringAsFixed(2), textAlign: pw.TextAlign.right, style: const pw.TextStyle(fontSize: 7.5)),
+                          child: pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.end,
+                            children: [
+                              pw.Text(ci.unitPriceWithAddons.toStringAsFixed(2), textAlign: pw.TextAlign.right, style: const pw.TextStyle(fontSize: 7.5)),
+                              if (hasAddons)
+                                pw.Text(
+                                  '(${ci.item.price.toStringAsFixed(0)}+${ci.addonsUnitPrice.toStringAsFixed(0)})',
+                                  textAlign: pw.TextAlign.right,
+                                  style: const pw.TextStyle(fontSize: 5.5, color: PdfColors.grey700),
+                                ),
+                            ],
+                          ),
                         ),
                         pw.Padding(
                           padding: const pw.EdgeInsets.symmetric(vertical: 1.5),

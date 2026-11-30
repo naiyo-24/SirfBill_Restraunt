@@ -103,8 +103,15 @@ class RestaurantPosNotifier extends Notifier<RestaurantPosState> {
   void setOrderNotes(String notes) => state = state.copyWith(orderNotes: notes);
   void setDiscount(double discount) => state = state.copyWith(discountPercent: discount);
 
-  void addItem(PosMenuItem item, {String? notes}) {
-    final index = state.cart.indexWhere((c) => c.item.id == item.id);
+  void addItem(PosMenuItem item, {String? notes, List<PosMenuItemAddon> addons = const []}) {
+    if (!item.isAvailable) return;
+    final addonNames = addons.map((a) => a.name).toSet();
+    final index = state.cart.indexWhere((c) {
+      if (c.item.id != item.id) return false;
+      final existingAddonNames = c.selectedAddons.map((a) => a.name).toSet();
+      return addonNames.length == existingAddonNames.length &&
+          addonNames.containsAll(existingAddonNames);
+    });
     if (index >= 0) {
       final updated = List<PosCartItem>.from(state.cart);
       updated[index] = updated[index].copyWith(quantity: updated[index].quantity + 1);
@@ -113,7 +120,12 @@ class RestaurantPosNotifier extends Notifier<RestaurantPosState> {
       state = state.copyWith(
         cart: [
           ...state.cart,
-          PosCartItem(item: item, quantity: 1, notes: notes),
+          PosCartItem(
+            item: item,
+            quantity: 1,
+            notes: notes,
+            selectedAddons: addons,
+          ),
         ],
       );
     }

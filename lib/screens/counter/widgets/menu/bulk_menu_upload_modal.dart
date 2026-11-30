@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../services/restaurant_pos_service.dart';
 import '../../../../services/shop_service.dart';
 import '../../../../services/inventory_service.dart';
+import '../../../../widgets/app_toast.dart';
 
 class BulkMenuUploadModal extends StatefulWidget {
   final VoidCallback onSuccess;
@@ -87,9 +88,7 @@ class _BulkMenuUploadModalState extends State<BulkMenuUploadModal> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to pick file: $e'), backgroundColor: Colors.red),
-        );
+        AppToast.error(context, 'Failed to pick file: $e');
       }
     }
   }
@@ -216,23 +215,16 @@ class _BulkMenuUploadModalState extends State<BulkMenuUploadModal> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              savedLocation != null && savedLocation.isNotEmpty
-                  ? 'Template saved to: $savedLocation'
-                  : 'Downloaded menu template (.$ext) to your Downloads folder!',
-            ),
-            backgroundColor: const Color(0xFF10B981),
-            duration: const Duration(seconds: 4),
-          ),
+        AppToast.success(
+          context,
+          savedLocation != null && savedLocation.isNotEmpty
+              ? 'Template saved to: $savedLocation'
+              : 'Downloaded menu template (.$ext) to your Downloads folder!',
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to download template: $e'), backgroundColor: Colors.red),
-        );
+        AppToast.error(context, 'Failed to download template: $e');
       }
     } finally {
       if (mounted) setState(() => _isDownloading = false);
@@ -241,9 +233,7 @@ class _BulkMenuUploadModalState extends State<BulkMenuUploadModal> {
 
   Future<void> _submitUpload() async {
     if (_selectedFile == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select an Excel or CSV file first.'), backgroundColor: Colors.orange),
-      );
+      AppToast.warning(context, 'Please select an Excel or CSV file first.');
       return;
     }
 
@@ -276,36 +266,13 @@ class _BulkMenuUploadModalState extends State<BulkMenuUploadModal> {
 
         Navigator.of(context).pop();
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: const Color(0xFF10B981),
-            duration: const Duration(seconds: 4),
-            content: Row(
-              children: [
-                const Icon(Icons.check_circle_rounded, color: Colors.white, size: 22),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Uploaded $total items ($cats new categories) for $outlet!',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
+        AppToast.success(context, 'Uploaded $total items ($cats new categories) for $outlet!');
 
         widget.onSuccess();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 5),
-          ),
-        );
+        AppToast.error(context, e.toString().replaceAll('Exception: ', ''));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);

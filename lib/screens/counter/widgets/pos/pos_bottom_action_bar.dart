@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../widgets/app_toast.dart';
 
 class PosBottomActionBar extends StatelessWidget {
   final VoidCallback onSaveHold;
@@ -145,13 +146,7 @@ class PosBottomActionBar extends StatelessWidget {
                   onPressed: isPayEnabled
                       ? onProceedToPayment
                       : () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Cannot settle: Cart is empty or payable amount is ₹0.'),
-                              backgroundColor: Color(0xFFEF4444),
-                              duration: Duration(seconds: 2),
-                            ),
-                          );
+                          AppToast.warning(context, 'Cannot settle: Cart is empty or payable amount is ₹0.');
                         },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: isPayEnabled

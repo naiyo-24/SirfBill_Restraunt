@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../services/export_service.dart';
 import '../../../../services/shop_service.dart';
+import '../../../../widgets/app_toast.dart';
 
 /// Top header for Shop Management screen with Export dropdown and action buttons.
 class ShopHeader extends StatelessWidget {
@@ -44,15 +45,11 @@ class ShopHeader extends StatelessWidget {
         await ExportService.exportToCSV(exportData, filename);
       }
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Export successful!')),
-        );
+        AppToast.success(context, 'Export successful!');
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export failed: $e')),
-        );
+        AppToast.error(context, 'Export failed: $e');
       }
     }
   }

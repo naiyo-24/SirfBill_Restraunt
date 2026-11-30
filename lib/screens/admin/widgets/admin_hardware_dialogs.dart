@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../models/hardware_product_model.dart';
 import '../../../services/hardware/hardware_service.dart';
+import '../../../../widgets/app_toast.dart';
 
 class AddEditHardwareProductDialog extends StatefulWidget {
   final HardwareProduct? existingProduct;
@@ -135,9 +136,7 @@ class _AddEditHardwareProductDialogState extends State<AddEditHardwareProductDia
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error saving product: $e'), backgroundColor: Colors.red),
-        );
+        AppToast.error(context, 'Error saving product: $e');
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);

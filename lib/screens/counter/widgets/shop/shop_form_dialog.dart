@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../services/shop_service.dart';
+import '../../../../widgets/app_toast.dart';
 
 /// Modal dialog for adding or editing a shop / outlet.
 class ShopFormDialog extends StatefulWidget {
@@ -78,9 +79,7 @@ class _ShopFormDialogState extends State<ShopFormDialog> {
   Future<void> _handleSubmit() async {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Shop Name cannot be empty')),
-      );
+      AppToast.warning(context, 'Shop Name cannot be empty');
       return;
     }
 
@@ -120,21 +119,17 @@ class _ShopFormDialogState extends State<ShopFormDialog> {
       if (mounted) {
         Navigator.pop(context);
         widget.onSaved();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(widget.initialShop == null
-                ? 'Shop added successfully'
-                : 'Shop updated successfully'),
-            backgroundColor: const Color(0xFF10B981),
-          ),
+        AppToast.success(
+          context,
+          widget.initialShop == null
+              ? 'Shop added successfully'
+              : 'Shop updated successfully',
         );
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isSaving = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.redAccent),
-        );
+        AppToast.error(context, 'Error: $e');
       }
     }
   }

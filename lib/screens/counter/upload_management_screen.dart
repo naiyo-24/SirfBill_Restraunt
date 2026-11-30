@@ -11,6 +11,7 @@ import 'widgets/upload/basic_info_card.dart';
 import 'widgets/upload/pricing_stock_card.dart';
 import 'widgets/upload/additional_info_card.dart';
 import 'widgets/upload/upload_bottom_bar.dart';
+import '../../widgets/app_toast.dart';
 
 class UploadManagementScreen extends ConsumerStatefulWidget {
   const UploadManagementScreen({super.key});
@@ -99,29 +100,13 @@ class _UploadManagementScreenState
             ref.invalidate(categoryProvider);
             ref.invalidate(rackProvider);
             ref.invalidate(distributorsProvider);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  message,
-                  style: TextStyle(color: Theme.of(context).cardColor),
-                ),
-                backgroundColor: Colors.green,
-              ),
-            );
+            AppToast.success(context, message);
           }
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Upload failed: $e',
-              style: TextStyle(color: Theme.of(context).cardColor),
-            ),
-            backgroundColor: Colors.red,
-          ),
-        );
+        AppToast.error(context, 'Upload failed: $e');
       }
     } finally {
       if (mounted) {
@@ -156,30 +141,18 @@ class _UploadManagementScreenState
       'inventory_upload_template',
     );
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            savedPath.isNotEmpty
-                ? 'Blank template saved to: $savedPath'
-                : 'Blank template downloaded successfully!',
-          ),
-          backgroundColor: Colors.green,
-        ),
+      AppToast.success(
+        context,
+        savedPath.isNotEmpty
+            ? 'Blank template saved to: $savedPath'
+            : 'Blank template downloaded successfully!',
       );
     }
   }
 
   Future<void> _saveItem() async {
     if (_nameCtrl.text.isEmpty || _priceCtrl.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Please fill all required fields.',
-            style: TextStyle(color: Theme.of(context).cardColor),
-          ),
-          backgroundColor: Colors.red,
-        ),
-      );
+      AppToast.warning(context, 'Please fill all required fields.');
       return;
     }
     try {
@@ -194,15 +167,7 @@ class _UploadManagementScreenState
           );
         } catch (e) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Failed to upload image: $e',
-                  style: TextStyle(color: Theme.of(context).cardColor),
-                ),
-                backgroundColor: Colors.red,
-              ),
-            );
+            AppToast.error(context, 'Failed to upload image: $e');
             setState(() => _isUploading = false);
           }
           return;
@@ -243,28 +208,12 @@ class _UploadManagementScreenState
 
       if (mounted) {
         ref.invalidate(inventoryProvider);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Item added successfully!',
-              style: TextStyle(color: Theme.of(context).cardColor),
-            ),
-            backgroundColor: Colors.green,
-          ),
-        );
+        AppToast.success(context, 'Item added successfully!');
         Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              e.toString().replaceAll('Exception: ', ''),
-              style: TextStyle(color: Theme.of(context).cardColor),
-            ),
-            backgroundColor: Colors.red,
-          ),
-        );
+        AppToast.error(context, e.toString().replaceAll('Exception: ', ''));
       }
     } finally {
       if (mounted) {

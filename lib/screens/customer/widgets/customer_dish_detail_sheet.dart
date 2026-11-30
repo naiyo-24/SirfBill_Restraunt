@@ -214,6 +214,32 @@ class _CustomerDishDetailSheetState extends State<CustomerDishDetailSheet> {
                       style: const TextStyle(fontSize: 13.5, color: Color(0xFF475569), height: 1.5),
                     ),
                   ],
+                  if (item['addons'] is List && (item['addons'] as List).isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    const Text('Available Add-ons / Extras', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: (item['addons'] as List).map<Widget>((a) {
+                        final aMap = a is Map ? a : {};
+                        final aName = aMap['name']?.toString() ?? 'Extra';
+                        final aPrice = double.tryParse(aMap['price']?.toString() ?? '0') ?? 0.0;
+                        return Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFECFDF5),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                          ),
+                          child: Text(
+                            '$aName (+₹${aPrice.toStringAsFixed(0)})',
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF065F46)),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../config/api_constants.dart';
 import '../../../../models/restaurant_pos_models.dart';
 import '../../../../services/inventory_service.dart';
+import '../../../../widgets/app_toast.dart';
 
 class TableQrDialog extends StatefulWidget {
   final DiningTable table;
@@ -197,13 +198,7 @@ class _TableQrDialogState extends State<TableQrDialog> {
                     InkWell(
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: _orderUrl));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Private table link copied to clipboard!'),
-                            backgroundColor: Color(0xFF10B981),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
+                        AppToast.success(context, 'Private table link copied to clipboard!');
                       },
                       borderRadius: BorderRadius.circular(6),
                       child: const Padding(

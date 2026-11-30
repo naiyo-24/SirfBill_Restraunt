@@ -38,85 +38,128 @@ class PosMenuCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isOutOfStock = !item.isAvailable;
     final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
-    final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final borderColor = isOutOfStock
+        ? const Color(0xFFEF4444).withValues(alpha: 0.4)
+        : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0));
     final imgUrl = item.imageUrl ?? foodImages[item.name];
 
     return InkWell(
       borderRadius: BorderRadius.circular(16),
-      onTap: onAdd,
-      child: Container(
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderColor),
-          boxShadow: [
-            BoxShadow(
-              color: isDark ? Colors.black.withValues(alpha: 0.2) : const Color(0xFF0F172A).withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Food Image + Badge
-            Expanded(
-              flex: 5,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  ClipRRect(
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
-                    child: imgUrl != null && imgUrl.isNotEmpty
-                        ? CachedAppImage(
-                            url: imgUrl,
-                            fit: BoxFit.cover,
-                            cacheWidth: 340,
-                            cacheHeight: 240,
-                            errorBuilder: (_, isDark) => _buildFallbackImage(isDark),
-                          )
-                        : _buildFallbackImage(isDark),
-                  ),
-
-                  // Badge (e.g. Popular, Bestseller)
-                  if (item.badge != null)
-                    Positioned(
-                      top: 6,
-                      left: 6,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: item.badge == 'Bestseller' ? const Color(0xFF10B981) : const Color(0xFFEF4444),
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                        child: Text(
-                          item.badge!,
-                          style: const TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ),
-
-                  // Add button overlay
-                  Positioned(
-                    bottom: 4,
-                    right: 4,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
-                        ],
-                      ),
-                      child: const Icon(Icons.add_rounded, size: 14, color: Color(0xFF10B981)),
-                    ),
-                  ),
-                ],
+      onTap: isOutOfStock ? null : onAdd,
+      child: Opacity(
+        opacity: isOutOfStock ? 0.65 : 1.0,
+        child: Container(
+          decoration: BoxDecoration(
+            color: cardBg,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: borderColor, width: isOutOfStock ? 1.4 : 1.0),
+            boxShadow: [
+              BoxShadow(
+                color: isDark ? Colors.black.withValues(alpha: 0.2) : const Color(0xFF0F172A).withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
               ),
-            ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Food Image + Badge
+              Expanded(
+                flex: 5,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ClipRRect(
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+                      child: imgUrl != null && imgUrl.isNotEmpty
+                          ? CachedAppImage(
+                              url: imgUrl,
+                              fit: BoxFit.cover,
+                              cacheWidth: 340,
+                              cacheHeight: 240,
+                              errorBuilder: (_, isDark) => _buildFallbackImage(isDark),
+                            )
+                          : _buildFallbackImage(isDark),
+                    ),
+
+                    // Out of stock dark overlay
+                    if (isOutOfStock)
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.45),
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+                        ),
+                        child: Center(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEF4444),
+                              borderRadius: BorderRadius.circular(6),
+                              boxShadow: const [
+                                BoxShadow(color: Colors.black45, blurRadius: 4, offset: Offset(0, 2)),
+                              ],
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.block_rounded, size: 10, color: Colors.white),
+                                SizedBox(width: 3),
+                                Text(
+                                  'OUT OF STOCK',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 0.4,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+
+                    // Badge (e.g. Popular, Bestseller) - only if in stock
+                    if (!isOutOfStock && item.badge != null)
+                      Positioned(
+                        top: 6,
+                        left: 6,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: item.badge == 'Bestseller' ? const Color(0xFF10B981) : const Color(0xFFEF4444),
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          child: Text(
+                            item.badge!,
+                            style: const TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+
+                    // Add button overlay - only if in stock
+                    if (!isOutOfStock)
+                      Positioned(
+                        bottom: 4,
+                        right: 4,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
+                            ],
+                          ),
+                          child: const Icon(Icons.add_rounded, size: 14, color: Color(0xFF10B981)),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
 
             // Name & Price
             Expanded(
@@ -158,7 +201,10 @@ class PosMenuCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: isDark ? Colors.white : const Color(0xFF0F172A),
+                              decoration: isOutOfStock ? TextDecoration.lineThrough : null,
+                              color: isOutOfStock
+                                  ? const Color(0xFFEF4444)
+                                  : (isDark ? Colors.white : const Color(0xFF0F172A)),
                             ),
                           ),
                         ],
@@ -207,6 +253,7 @@ class PosMenuCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

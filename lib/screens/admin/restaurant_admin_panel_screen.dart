@@ -21,6 +21,7 @@ import 'widgets/admin_subscription_tab.dart';
 import 'widgets/admin_growth_plans_tab.dart';
 import 'widgets/admin_hardware_store_tab.dart';
 import 'widgets/admin_dialogs.dart';
+import '../../widgets/app_toast.dart';
 import '../../widgets/exit_confirmation_dialog.dart';
 class RestaurantAdminPanelScreen extends ConsumerStatefulWidget {
   const RestaurantAdminPanelScreen({super.key});
@@ -196,19 +197,11 @@ class _RestaurantAdminPanelScreenState extends ConsumerState<RestaurantAdminPane
         );
         _loadAdminData();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Outlet "${branch.name}" deleted successfully.'),
-            backgroundColor: const Color(0xFF10B981),
-            behavior: SnackBarBehavior.floating,
-          ));
+          AppToast.success(context, 'Outlet "${branch.name}" deleted successfully.');
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Failed to delete outlet: $e'),
-            backgroundColor: const Color(0xFFEF4444),
-            behavior: SnackBarBehavior.floating,
-          ));
+          AppToast.error(context, 'Failed to delete outlet: $e');
         }
       }
     }
@@ -218,13 +211,7 @@ class _RestaurantAdminPanelScreenState extends ConsumerState<RestaurantAdminPane
     await InventoryService.setShopId(branch.id);
     if (mounted) {
       setState(() => _activeShopId = branch.id);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Active branch set to "${branch.name}". All POS & inventory operations now point to this outlet.'),
-          backgroundColor: const Color(0xFF6366F1),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      AppToast.info(context, 'Active branch set to "${branch.name}". All POS & inventory operations now point to this outlet.');
     }
   }
 
@@ -285,18 +272,10 @@ class _RestaurantAdminPanelScreenState extends ConsumerState<RestaurantAdminPane
       final success = await AdminStaffService.deleteStaffUser(user.id);
       if (mounted) {
         if (success) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Staff user "${user.name}" deleted successfully.'),
-            backgroundColor: const Color(0xFF10B981),
-            behavior: SnackBarBehavior.floating,
-          ));
+          AppToast.success(context, 'Staff user "${user.name}" deleted successfully.');
           _loadAdminData();
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Failed to delete user "${user.name}".'),
-            backgroundColor: const Color(0xFFEF4444),
-            behavior: SnackBarBehavior.floating,
-          ));
+          AppToast.error(context, 'Failed to delete user "${user.name}".');
         }
       }
     }

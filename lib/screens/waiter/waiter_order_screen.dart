@@ -19,6 +19,7 @@ import 'widgets/waiter_table_strip.dart';
 import 'widgets/waiter_category_strip.dart';
 import 'widgets/waiter_menu_card.dart';
 import 'widgets/waiter_cart_panel.dart';
+import '../../widgets/app_toast.dart';
 import '../../widgets/exit_confirmation_dialog.dart';
 
 /// Touch-optimized Waiter Order Taking Screen
@@ -308,25 +309,13 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
         }
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Loaded active order for ${table.label} (${resolvedOrderNumber ?? ""})'),
-          duration: const Duration(seconds: 2),
-          backgroundColor: const Color(0xFF10B981),
-        ),
-      );
+      AppToast.success(context, 'Loaded active order for ${table.label} (${resolvedOrderNumber ?? ""})');
     }
   }
 
   void _addItem(PosMenuItem item) {
     if (_selectedTableId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a Table first before adding dishes.'),
-          backgroundColor: Color(0xFFF59E0B),
-          duration: Duration(seconds: 2),
-        ),
-      );
+      AppToast.warning(context, 'Please select a Table first before adding dishes.');
       return;
     }
 
@@ -389,13 +378,7 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
         _notesController.clear();
       }
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Cart cleared'),
-        duration: Duration(seconds: 1),
-        backgroundColor: Color(0xFF64748B),
-      ),
-    );
+    AppToast.info(context, 'Cart cleared');
   }
 
   double get _cartTotal =>
@@ -403,16 +386,12 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
 
   Future<void> _submitOrderToKitchenAndPos() async {
     if (_selectedTableId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a table first.')),
-      );
+      AppToast.warning(context, 'Please select a table first.');
       return;
     }
 
     if (_cart.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cart is empty. Please add dishes.')),
-      );
+      AppToast.warning(context, 'Cart is empty. Please add dishes.');
       return;
     }
 
@@ -447,12 +426,7 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
 
         if (deltaItems.isEmpty) {
           // ignore: use_build_context_synchronously
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('No new running items to add to this order.'),
-              duration: Duration(seconds: 2),
-            ),
-          );
+          AppToast.warning(context, 'No new running items to add to this order.');
           setState(() => _isSubmitting = false);
           return;
         }
@@ -517,36 +491,17 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
           _isSubmitting = false;
         });
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(Icons.check_circle_rounded, color: Colors.white),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    wasExistingOrder
-                        ? 'Running items sent to Kitchen for $tableLabel!'
-                        : 'Order placed & synchronized with POS & Kitchen for $tableLabel!',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
-            backgroundColor: const Color(0xFF10B981),
-            duration: const Duration(seconds: 3),
-          ),
+        AppToast.success(
+          context,
+          wasExistingOrder
+              ? 'Running items sent to Kitchen for $tableLabel!'
+              : 'Order placed & synchronized with POS & Kitchen for $tableLabel!',
         );
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isSubmitting = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to place order: $e'),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
+        AppToast.error(context, 'Failed to place order: $e');
       }
     }
   }
@@ -691,12 +646,7 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
                                         ref.read(restaurantTableProvider.notifier).loadTables(silent: true);
                                         ref.read(restaurantOrderProvider.notifier).loadOrders();
                                         if (context.mounted) {
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(
-                                              content: Text('Order for Table ${ticket.tableLabel ?? ""} marked as Served!'),
-                                              backgroundColor: const Color(0xFF10B981),
-                                            ),
-                                          );
+                                          AppToast.success(context, 'Order for Table ${ticket.tableLabel ?? ""} marked as Served!');
                                         }
                                       },
                                       icon: const Icon(Icons.check_rounded, size: 16),
@@ -789,42 +739,7 @@ class _WaiterOrderScreenState extends ConsumerState<WaiterOrderScreen> {
         final targetTable = firstTicket.tableLabel != null && firstTicket.tableLabel!.isNotEmpty
             ? 'Table ${firstTicket.tableLabel}'
             : 'Order ${firstTicket.orderNumber}';
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(Icons.notifications_active_rounded, color: Colors.white, size: 24),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '🔔 $targetTable is READY!',
-                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
-                      ),
-                      const Text(
-                        'Food is cooked and ready for pickup from kitchen',
-                        style: TextStyle(fontSize: 12, color: Colors.white70),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            backgroundColor: const Color(0xFF10B981),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            duration: const Duration(seconds: 6),
-            action: SnackBarAction(
-              label: 'SERVE NOW',
-              textColor: Colors.white,
-              onPressed: () => _showReadyOrdersDialog(context, readyTickets),
-            ),
-          ),
-        );
+        AppToast.success(context, '🔔 $targetTable is READY! Food is cooked and ready for pickup.');
       });
     }
 

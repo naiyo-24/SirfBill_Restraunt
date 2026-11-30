@@ -14,6 +14,7 @@ import '../../../../services/restaurant_pos_service.dart';
 import '../../../../services/shop_service.dart';
 import '../../../../utils/kot_printer_helper.dart';
 import '../../../../utils/restaurant_bill_pdf_generator.dart';
+import '../../../../widgets/app_toast.dart';
 import 'pos_bill_receipt_modal.dart';
 
 /// Handles the full settlement flow: Order creation/append -> Settle -> Sync Providers -> Thermal Print.
@@ -33,18 +34,11 @@ class PosSettlementService {
     debugPrint('[Settlement] START — context.mounted=${context.mounted}');
     if (state.cart.isEmpty || state.grandTotal <= 0) {
       debugPrint('[Settlement] Aborted: Cart is empty or grand total is <= 0');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Cannot settle order: Cart is empty or amount is ₹0.'),
-          backgroundColor: Color(0xFFEF4444),
-        ),
-      );
+      AppToast.warning(context, 'Cannot settle order: Cart is empty or amount is ₹0.');
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Creating order & settling payment...')),
-    );
+    AppToast.info(context, 'Creating order & settling payment...');
 
     String orderId;
     String orderNumber;
@@ -100,24 +94,14 @@ class PosSettlementService {
       } catch (e) {
         debugPrint('Error creating order: $e');
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Error creating order: $e'),
-              backgroundColor: Colors.redAccent,
-            ),
-          );
+          AppToast.error(context, 'Error creating order: $e');
         }
         return;
       }
 
       if (orderRes == null || orderRes['id'] == null) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Failed to create order on server. Please check the logs.'),
-              backgroundColor: Colors.redAccent,
-            ),
-          );
+          AppToast.error(context, 'Failed to create order on server. Please check the logs.');
         }
         return;
       }
@@ -256,15 +240,13 @@ class PosSettlementService {
     final custName = state.customerName.isNotEmpty ? state.customerName : 'Walk-in Guest';
     final custPhone = state.customerPhone;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(settleSuccess
-            ? (state.orderType == OrderType.takeaway
-                ? 'Takeaway Payment Done! Preparing receipt...'
-                : 'Order $invoiceNo Settled! Preparing receipt...')
-            : 'Order $invoiceNo Created! Preparing receipt...'),
-        backgroundColor: const Color(0xFF10B981),
-      ),
+    AppToast.success(
+      context,
+      settleSuccess
+          ? (state.orderType == OrderType.takeaway
+              ? 'Takeaway Payment Done! Preparing receipt...'
+              : 'Order $invoiceNo Settled! Preparing receipt...')
+          : 'Order $invoiceNo Created! Preparing receipt...',
     );
 
     // Resolve outlet info.
@@ -396,12 +378,7 @@ class PosSettlementService {
       ref.read(restaurantPosProvider.notifier).clearCart(clearCustomer: true);
     } else if (context.mounted && printDocBytes == null) {
       // PDF generation failed entirely — still inform the cashier.
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Order $invoiceNo completed! (Receipt PDF unavailable)'),
-          backgroundColor: const Color(0xFF10B981),
-        ),
-      );
+      AppToast.success(context, 'Order $invoiceNo completed! (Receipt PDF unavailable)');
     }
   }
 }

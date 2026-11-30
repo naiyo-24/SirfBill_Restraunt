@@ -5,6 +5,7 @@ import '../../../../models/restaurant_pos_models.dart';
 import '../../../../providers/counter_providers.dart';
 import '../../../../providers/restaurant_pos_provider.dart';
 import '../../../../services/shop_service.dart';
+import '../../../../widgets/app_toast.dart';
 import 'pos_billing_dialogs.dart';
 import 'pos_cart_bottom_section.dart';
 import 'pos_cart_header_section.dart';
@@ -153,12 +154,7 @@ class _PosCartPanelState extends ConsumerState<PosCartPanel> {
             ),
             onProceedToPayment: () {
               if (posState.cart.isEmpty || posState.grandTotal <= 0) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Cannot settle: Cart is empty or payable amount is ₹0.'),
-                    backgroundColor: Color(0xFFEF4444),
-                  ),
-                );
+                AppToast.warning(context, 'Cannot settle: Cart is empty or payable amount is ₹0.');
                 return;
               }
               PosBillingDialogs.showPaymentDialog(

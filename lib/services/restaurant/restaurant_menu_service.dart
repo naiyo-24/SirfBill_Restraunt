@@ -58,6 +58,12 @@ class RestaurantMenuService {
           final rawBadge = json['badge'] ?? json['tag'] ?? json['food_badge'];
           final rawShortCode = json['short_code'] ?? json['code'];
 
+          final rawAddons = json['addons'] is List ? (json['addons'] as List) : [];
+          final parsedAddons = rawAddons
+              .whereType<Map>()
+              .map((a) => PosMenuItemAddon.fromJson(Map<String, dynamic>.from(a)))
+              .toList();
+
           return PosMenuItem(
             id: json['id']?.toString() ?? '',
             name: json['name'] ?? json['item_name'] ?? '',
@@ -70,6 +76,7 @@ class RestaurantMenuService {
             isAvailable: json['is_available'] ?? true,
             isVeg: isVegVal is bool ? isVegVal : (isVegVal.toString().toLowerCase() != 'false' && isVegVal.toString() != '0'),
             description: json['description'],
+            addons: parsedAddons,
           );
         }).toList();
       }
@@ -90,6 +97,7 @@ class RestaurantMenuService {
     String? imageUrl,
     bool isVeg = true,
     String? outletId,
+    List<PosMenuItemAddon> addons = const [],
   }) async {
     try {
       final res = await _dio.post(
@@ -115,6 +123,7 @@ class RestaurantMenuService {
           'is_veg': isVeg,
           'veg': isVeg,
           'food_type': isVeg ? 'VEG' : 'NON_VEG',
+          'addons': addons.map((a) => a.toJson()).toList(),
           if (outletId != null && outletId.isNotEmpty) 'outlet_id': outletId,
         },
       );
@@ -134,6 +143,7 @@ class RestaurantMenuService {
           imageUrl: resolveImageUrl(rawImg),
           isAvailable: true,
           isVeg: isVeg,
+          addons: addons,
         );
       }
     } catch (e) {
@@ -165,6 +175,7 @@ class RestaurantMenuService {
         'is_veg': item.isVeg,
         'veg': item.isVeg,
         'food_type': item.isVeg ? 'VEG' : 'NON_VEG',
+        'addons': item.addons.map((a) => a.toJson()).toList(),
       };
       debugPrint('PUT /api/restaurant/menu/items/${item.id} with payload: $payload');
       final res = await _dio.put(

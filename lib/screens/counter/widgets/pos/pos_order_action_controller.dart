@@ -9,6 +9,7 @@ import '../../../../providers/restaurant_table_provider.dart';
 import '../../../../services/restaurant_pos_service.dart';
 import '../../../../services/shop_service.dart';
 import '../../../../utils/kot_printer_helper.dart';
+import '../../../../widgets/app_toast.dart';
 
 import 'controllers/pos_customer_bill_controller.dart';
 
@@ -66,13 +67,7 @@ class PosOrderActionController {
     posNotifier.clearCart(clearCustomer: true);
 
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Cart cleared successfully.'),
-          duration: Duration(milliseconds: 1200),
-          backgroundColor: Color(0xFF10B981),
-        ),
-      );
+      AppToast.success(context, 'Cart cleared successfully.');
     }
   }
 
@@ -84,9 +79,7 @@ class PosOrderActionController {
     required Future<void> Function(String tableId, RestaurantPosNotifier posNotifier, {bool showFeedback}) onSelectTable,
   }) async {
     if (posState.cart.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cart is empty. Add items to hold.')),
-      );
+      AppToast.warning(context, 'Cart is empty. Add items to hold.');
       return;
     }
 
@@ -123,18 +116,11 @@ class PosOrderActionController {
       }
 
       if (deltaItems.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No new items to add to this order.'),
-            duration: Duration(seconds: 2),
-          ),
-        );
+        AppToast.info(context, 'No new items to add to this order.');
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Adding ${deltaItems.length} new item(s) to order ${posState.activeOrderNumber ?? ""}...')),
-      );
+      AppToast.info(context, 'Adding ${deltaItems.length} new item(s) to order ${posState.activeOrderNumber ?? ""}...');
 
       final updateRes = await RestaurantPosService.appendItemsToOrder(
         orderId: posState.activeOrderId!,
@@ -172,29 +158,17 @@ class PosOrderActionController {
         }
 
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('$orderNum successfully updated with latest items!'),
-              backgroundColor: const Color(0xFF10B981),
-            ),
-          );
+          AppToast.success(context, '$orderNum successfully updated with latest items!');
         }
       } else {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Failed to update existing order. Please try again.'),
-              backgroundColor: Colors.redAccent,
-            ),
-          );
+          AppToast.error(context, 'Failed to update existing order. Please try again.');
         }
       }
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Saving and holding table order...')),
-    );
+    AppToast.info(context, 'Saving and holding table order...');
 
     final res = await RestaurantPosService.sendToKitchen(
       orderType: orderTypeStr,
@@ -250,21 +224,11 @@ class PosOrderActionController {
       }
 
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('$orderNum placed on Hold! Sent to Kitchen.'),
-            backgroundColor: const Color(0xFF2563EB),
-          ),
-        );
+        AppToast.info(context, '$orderNum placed on Hold! Sent to Kitchen.');
       }
     } else {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to save hold order on server.'),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
+        AppToast.error(context, 'Failed to save hold order on server.');
       }
     }
   }
@@ -278,9 +242,7 @@ class PosOrderActionController {
     Future<void> Function(String tableId, RestaurantPosNotifier posNotifier, {bool showFeedback})? onSelectTable,
   }) async {
     if (posState.cart.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cart is empty. Add items first.')),
-      );
+      AppToast.warning(context, 'Cart is empty. Add items first.');
       return;
     }
 
@@ -318,9 +280,7 @@ class PosOrderActionController {
       }
 
       final itemsToSend = deltaItems.isNotEmpty ? deltaItems : cartSnapshot;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Dispatching running items to Kitchen for order ${posState.activeOrderNumber ?? ""}...')),
-      );
+      AppToast.info(context, 'Dispatching running items to Kitchen for order ${posState.activeOrderNumber ?? ""}...');
 
       await RestaurantPosService.appendItemsToOrder(
         orderId: posState.activeOrderId!,
@@ -369,19 +329,12 @@ class PosOrderActionController {
           orderNotes: notes,
           items: itemsToSend,
         );
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('KOT sent to kitchen for updated items on $orderNum!'),
-            backgroundColor: const Color(0xFF10B981),
-          ),
-        );
+        AppToast.success(context, 'KOT sent to kitchen for updated items on $orderNum!');
       }
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Sending KOT to Kitchen...')),
-    );
+    AppToast.info(context, 'Sending KOT to Kitchen...');
 
     final res = await RestaurantPosService.sendToKitchen(
       orderType: orderTypeStr,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../services/restaurant/customer_dining_service.dart';
+import '../../../../widgets/app_toast.dart';
 
 class PendingQrOrdersDialog extends StatefulWidget {
   final String outletId;
@@ -56,19 +57,7 @@ class _PendingQrOrdersDialogState extends State<PendingQrOrdersDialog> {
     try {
       final ok = await CustomerDiningService.confirmQrOrder(orderId);
       if (ok && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Row(
-              children: [
-                Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-                SizedBox(width: 8),
-                Text('Order Confirmed & Automatically Sent to Kitchen KDS!'),
-              ],
-            ),
-            backgroundColor: Color(0xFF10B981),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        AppToast.success(context, 'Order Confirmed & Automatically Sent to Kitchen KDS!');
         widget.onOrderConfirmed();
         await _loadOrders();
         if (_orders.isEmpty && mounted) {
@@ -85,13 +74,7 @@ class _PendingQrOrdersDialogState extends State<PendingQrOrdersDialog> {
     try {
       final ok = await CustomerDiningService.rejectQrOrder(orderId);
       if (ok && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Order has been declined.'),
-            backgroundColor: Color(0xFFEF4444),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        AppToast.error(context, 'Order has been declined.');
         widget.onOrderConfirmed();
         await _loadOrders();
         if (_orders.isEmpty && mounted) {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import '../../config/api_constants.dart';
@@ -8,6 +9,7 @@ import 'widgets/customer_dish_detail_sheet.dart';
 import 'widgets/customer_menu_filters.dart';
 import 'widgets/customer_menu_header.dart';
 import 'widgets/customer_order_status_view.dart';
+import 'widgets/customer_feedback_dialog.dart';
 
 class TableOrderScreen extends StatefulWidget {
   final String? outletId;
@@ -40,18 +42,60 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
   String? _savedCustomerPhone;
   final ScrollController _scrollController = ScrollController();
   int _visibleCount = 12;
+  Timer? _tableSyncTimer;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
     _loadData();
+    _startTableSync();
   }
 
   @override
   void dispose() {
+    _tableSyncTimer?.cancel();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _startTableSync() {
+    // Poll table state periodically so all persons at the table see updates live
+    _tableSyncTimer = Timer.periodic(const Duration(seconds: 5), (_) async {
+      final tId = widget.tableId;
+      if (tId == null || tId.isEmpty || !mounted) return;
+      final tableData = await CustomerDiningService.fetchTableInfo(tId);
+      if (tableData != null && mounted) {
+        final activeOrdId = tableData['active_order_id']?.toString();
+        if (activeOrdId != null && activeOrdId.isNotEmpty) {
+          final updatedOrder = await CustomerDiningService.fetchOrderStatus(activeOrdId);
+          if (updatedOrder != null && mounted) {
+            final ordSt = (updatedOrder['status'] ?? '').toString().toUpperCase();
+            final paySt = (updatedOrder['payment_status'] ?? '').toString().toUpperCase();
+            final isClosed = ordSt == 'COMPLETED' || ordSt == 'PAID' || ordSt.contains('CANCEL') || ordSt.contains('REJECT') || paySt == 'PAID' || tableData['is_settled'] == true;
+            setState(() {
+              _tableInfo = tableData;
+              if (!isClosed) {
+                _lastOrder = updatedOrder;
+                if (_activePlacedOrder != null) _activePlacedOrder = updatedOrder;
+              } else {
+                _lastOrder = null;
+                _activePlacedOrder = null;
+              }
+            });
+            return;
+          }
+        } else if (tableData['is_settled'] == true || activeOrdId == null) {
+          if (mounted && (_lastOrder != null || _activePlacedOrder != null)) {
+            setState(() {
+              _tableInfo = tableData;
+              _lastOrder = null;
+              _activePlacedOrder = null;
+            });
+          }
+        }
+      }
+    });
   }
 
   void _onScroll() {
@@ -122,12 +166,18 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
         if (existingOrder != null) {
           final ordSt = (existingOrder['status'] ?? '').toString().toUpperCase();
           final paySt = (existingOrder['payment_status'] ?? '').toString().toUpperCase();
-          final isClosed = ordSt == 'COMPLETED' || ordSt == 'PAID' || ordSt.contains('CANCEL') || ordSt.contains('REJECT') || paySt == 'PAID';
+          final isClosed = ordSt == 'COMPLETED' || ordSt == 'PAID' || ordSt.contains('CANCEL') || ordSt.contains('REJECT') || paySt == 'PAID' || tableData['is_settled'] == true;
           if (!isClosed) {
             _lastOrder = existingOrder;
             _savedCustomerName = existingOrder['customer_name']?.toString();
             _savedCustomerPhone = existingOrder['customer_phone']?.toString();
+          } else {
+            _lastOrder = null;
+            _activePlacedOrder = null;
           }
+        } else {
+          _lastOrder = null;
+          _activePlacedOrder = null;
         }
         _isLoading = false;
       });
@@ -207,11 +257,11 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Order failed: $e'),
-            backgroundColor: const Color(0xFFEF4444),
-          ),
+        CustomerFeedbackDialog.showError(
+          context,
+          title: 'Order Could Not Be Sent',
+          error: e,
+          buttonText: 'Check & Retry',
         );
       }
     }

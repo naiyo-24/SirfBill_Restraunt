@@ -9,6 +9,7 @@ import 'widgets/menu/menu_item_detail_modal.dart';
 import 'widgets/menu/bulk_menu_upload_modal.dart';
 import 'widgets/pos/pos_menu_card.dart';
 import '../../utils/app_image_cache_manager.dart';
+import '../../widgets/app_toast.dart';
 
 class MenuManagementScreen extends ConsumerWidget {
   const MenuManagementScreen({super.key});
@@ -117,9 +118,7 @@ class MenuManagementScreen extends ConsumerWidget {
                             onEdit: () => _showAddDishDialog(context, menuState.categories, menuNotifier, dish: item),
                             onDelete: () {
                               menuNotifier.deleteDish(item.id);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('${item.name} removed from menu.')),
-                              );
+                              AppToast.info(context, '${item.name} removed from menu.');
                             },
                           );
                         },
@@ -147,9 +146,7 @@ class MenuManagementScreen extends ConsumerWidget {
         onToggleAvailability: () => notifier.toggleItemAvailability(item.id),
         onDelete: () {
           notifier.deleteDish(item.id);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('${item.name} removed from menu.')),
-          );
+          AppToast.info(context, '${item.name} removed from menu.');
         },
       ),
     );
@@ -171,9 +168,7 @@ class MenuManagementScreen extends ConsumerWidget {
         onSave: (savedDish) {
           if (dish != null) {
             notifier.updateDish(savedDish);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('${savedDish.name} updated successfully!')),
-            );
+            AppToast.success(context, '${savedDish.name} updated successfully!');
           } else {
             notifier.addDish(
               name: savedDish.name,
@@ -184,10 +179,9 @@ class MenuManagementScreen extends ConsumerWidget {
               description: savedDish.description,
               imageUrl: savedDish.imageUrl,
               isVeg: savedDish.isVeg,
+              addons: savedDish.addons,
             );
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('${savedDish.name} added to menu!')),
-            );
+            AppToast.success(context, '${savedDish.name} added to menu!');
           }
         },
       ),
@@ -357,16 +351,12 @@ class MenuManagementScreen extends ConsumerWidget {
                         iconEmoji: finalEmoji,
                       );
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Category $catName updated successfully!')),
-                        );
+                        AppToast.success(context, 'Category $catName updated successfully!');
                       }
                     } else {
                       await notifier.addCategory(name: catName, iconEmoji: finalEmoji);
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Category $catName added successfully!')),
-                        );
+                        AppToast.success(context, 'Category $catName added successfully!');
                       }
                     }
                   }
@@ -411,9 +401,7 @@ class MenuManagementScreen extends ConsumerWidget {
               Navigator.pop(ctx);
               await notifier.deleteCategory(category.id);
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Category "${category.name}" deleted.')),
-                );
+                AppToast.info(context, 'Category "${category.name}" deleted.');
               }
             },
             style: ElevatedButton.styleFrom(

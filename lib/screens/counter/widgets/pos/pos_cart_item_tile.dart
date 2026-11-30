@@ -57,6 +57,13 @@ class PosCartItemTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: textColor),
                 ),
+                if (item.selectedAddons.isNotEmpty)
+                  Text(
+                    '+ ${item.selectedAddons.map((a) => '${a.name} (+₹${a.price.toStringAsFixed(0)})').join(", ")}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 10, color: Color(0xFF10B981), fontWeight: FontWeight.w700),
+                  ),
                 if (item.notes != null)
                   Text(
                     item.notes!,
@@ -68,12 +75,27 @@ class PosCartItemTile extends StatelessWidget {
             ),
           ),
 
-          // Unit Price
+          // Unit Price / Price Breakdown
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(
-              '₹ ${item.item.price.toStringAsFixed(0)}',
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: textColor),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '₹ ${item.unitPriceWithAddons.toStringAsFixed(0)}',
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: textColor),
+                ),
+                if (item.selectedAddons.isNotEmpty)
+                  Text(
+                    '(₹${item.item.price.toStringAsFixed(0)}+₹${item.addonsUnitPrice.toStringAsFixed(0)})',
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w500,
+                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                    ),
+                  ),
+              ],
             ),
           ),
 

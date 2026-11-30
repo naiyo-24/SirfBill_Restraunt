@@ -11,6 +11,7 @@ import '../../../../../services/restaurant_pos_service.dart';
 import '../../../../../services/shop_service.dart';
 import '../../../../../utils/kot_printer_helper.dart';
 import '../../../../../utils/restaurant_bill_pdf_generator.dart';
+import '../../../../../widgets/app_toast.dart';
 import '../pos_bill_receipt_modal.dart';
 
 /// Handles customer bill / pre-settlement check generation and display for POS
@@ -28,9 +29,7 @@ class PosCustomerBillController {
     required Future<void> Function(String tableId, RestaurantPosNotifier posNotifier, {bool showFeedback}) onSelectTable,
   }) async {
     if (posState.cart.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cart is empty. Add items to print bill.')),
-      );
+      AppToast.warning(context, 'Cart is empty. Add items to print bill.');
       return;
     }
 
@@ -40,9 +39,7 @@ class PosCustomerBillController {
 
     // If order is not yet created on backend, save it first so table is officially occupied
     if (orderId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Saving table order & generating customer bill...')),
-      );
+      AppToast.info(context, 'Saving table order & generating customer bill...');
 
       final res = await RestaurantPosService.sendToKitchen(
         orderType: posState.orderType.name,
@@ -70,12 +67,9 @@ class PosCustomerBillController {
         }
       } else {
         // ignore: use_build_context_synchronously
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not generate customer bill: Failed to register order'),
-            backgroundColor: Color(0xFFEF4444),
-          ),
-        );
+        if (context.mounted) {
+          AppToast.error(context, 'Could not generate customer bill: Failed to register order');
+        }
         return;
       }
     }

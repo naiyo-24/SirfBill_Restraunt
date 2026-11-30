@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../models/restaurant_pos_models.dart';
 import '../../../../providers/restaurant_pos_provider.dart';
 import '../../../../services/shop_service.dart';
+import '../../../../widgets/app_toast.dart';
 import 'customer_dialog.dart';
 import 'discount_dialog.dart';
 import 'pos_order_payment_dialog.dart';
@@ -48,12 +49,7 @@ class PosBillingDialogs {
     required VoidCallback onReloadMenu,
   }) {
     if (state.cart.isEmpty || state.grandTotal <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Cannot settle: Cart is empty or payable amount is ₹0.'),
-          backgroundColor: Color(0xFFEF4444),
-        ),
-      );
+      AppToast.warning(context, 'Cannot settle: Cart is empty or payable amount is ₹0.');
       return;
     }
 
