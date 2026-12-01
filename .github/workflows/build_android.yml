@@ -15,7 +15,7 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     env:
-      RELEASE_TAG: v1.0.67
+      RELEASE_TAG: v1.0.68
 
     steps:
       - name: Checkout Code
@@ -52,7 +52,7 @@ jobs:
           if [[ -z "$TAG_NAME" || "$TAG_NAME" == "main" ]]; then
             TAG_NAME="${{ env.RELEASE_TAG }}"
           fi
-          echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
+          echo "RELEASE_TAG=$TAG_NAME" >> $GITHUB_ENV
           APK_SRC="build/app/outputs/flutter-apk/app-release.apk"
           APK_DEST="Sirfbill_Restaurant_${TAG_NAME}.apk"
           if [ -f "$APK_SRC" ]; then
@@ -73,7 +73,7 @@ jobs:
       - name: Attach APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ env.TAG_NAME }}
+          tag_name: ${{ env.RELEASE_TAG }}
           files: |
             Sirfbill_Restaurant_*.apk
           generate_release_notes: true

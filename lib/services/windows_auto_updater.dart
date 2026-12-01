@@ -47,7 +47,7 @@ class AppUpdateInfo {
 }
 
 class WindowsAutoUpdater {
-  static const String githubRepo = 'sayar2121/SirfBill_Restraunt';
+  static const String githubRepo = 'naiyo-24/SirfBill_Restraunt';
 
   static Future<AppUpdateInfo?> checkForUpdate() async {
     // Updates and .exe installer downloads are only applicable for Windows desktop
@@ -187,7 +187,7 @@ class WindowsAutoUpdater {
           '-L', // follow redirects
           '--max-time', '10',
           '-o', tempManifest,
-          'https://github.com/sayar2121/SirfBill_Restraunt/releases/latest/download/manifest.json',
+          'https://github.com/naiyo-24/SirfBill_Restraunt/releases/latest/download/manifest.json',
         ]);
         if (curlResult.exitCode == 0) {
           final f = File(tempManifest);
@@ -448,7 +448,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                 _statusText = 'Opening browser for manual download...';
               });
             }
-            final releaseUri = Uri.parse('https://github.com/sayar2121/SirfBill_Restraunt/releases/latest');
+            final releaseUri = Uri.parse('https://github.com/naiyo-24/SirfBill_Restraunt/releases/latest');
             if (await canLaunchUrl(releaseUri)) {
               await launchUrl(releaseUri, mode: LaunchMode.externalApplication);
             }
@@ -492,7 +492,7 @@ exit
                 label: 'Download Manually',
                 textColor: Colors.white,
                 onPressed: () async {
-                  final uri = Uri.parse('https://github.com/sayar2121/SirfBill_Restraunt/releases/latest');
+                  final uri = Uri.parse('https://github.com/naiyo-24/SirfBill_Restraunt/releases/latest');
                   if (await canLaunchUrl(uri)) {
                     await launchUrl(uri, mode: LaunchMode.externalApplication);
                   }
