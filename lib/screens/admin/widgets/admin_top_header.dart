@@ -153,58 +153,32 @@ class AdminTopHeader extends StatelessWidget {
                 Expanded(
                   child: Center(
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF1F5F9),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: const Color(0xFFE2E8F0)),
                       ),
-                      child: Wrap(
-                        spacing: 12,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.keyboard,
-                            size: 16,
-                            color: Color(0xFF1E293B),
-                          ),
-                          _buildShortcutChip(
-                            context,
-                            'F1',
-                            'Dashboard',
-                            onTap: () => onSelectTab(0),
-                          ),
-                          _buildShortcutChip(
-                            context,
-                            'F2',
-                            'Outlets',
-                            onTap: () => onSelectTab(1),
-                          ),
-                          _buildShortcutChip(
-                            context,
-                            'F3',
-                            'Users',
-                            onTap: () => onSelectTab(2),
-                          ),
-                          _buildShortcutChip(
-                            context,
-                            'F4',
-                            'Subscriptions',
-                            onTap: () => onSelectTab(3),
-                          ),
-                          _buildShortcutChip(
-                            context,
-                            'F5',
-                            'Growth',
-                            onTap: () => onSelectTab(4),
-                          ),
-                          _buildShortcutChip(
-                            context,
-                            'F6',
-                            'Hardware',
-                            onTap: () => onSelectTab(5),
-                          ),
-                        ],
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.keyboard, size: 16, color: Color(0xFF1E293B)),
+                            for (final entry in const [
+                              (0, 'F1', 'Dashboard'),
+                              (1, 'F2', 'Outlets'),
+                              (2, 'F3', 'Users'),
+                              (3, 'F4', 'Subscriptions'),
+                              (4, 'F5', 'Growth'),
+                              (5, 'F6', 'Hardware'),
+                              (6, 'F7', 'Attendance'),
+                            ]) ...[
+                              const SizedBox(width: 8),
+                              _buildShortcutChip(context, entry.$2, entry.$3, onTap: () => onSelectTab(entry.$1)),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

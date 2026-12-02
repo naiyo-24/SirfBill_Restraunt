@@ -20,6 +20,7 @@ import 'widgets/admin_users_tab.dart';
 import 'widgets/admin_subscription_tab.dart';
 import 'widgets/admin_growth_plans_tab.dart';
 import 'widgets/admin_hardware_store_tab.dart';
+import 'widgets/admin_attendance_tab.dart';
 import 'widgets/admin_dialogs.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/exit_confirmation_dialog.dart';
@@ -70,7 +71,7 @@ class _RestaurantAdminPanelScreenState extends ConsumerState<RestaurantAdminPane
       if (event.logicalKey == LogicalKeyboardKey.f4) { setState(() => _selectedIndex = 3); return true; }
       if (event.logicalKey == LogicalKeyboardKey.f5) { setState(() => _selectedIndex = 4); return true; }
       if (event.logicalKey == LogicalKeyboardKey.f6) { setState(() => _selectedIndex = 5); return true; }
-      if (event.logicalKey == LogicalKeyboardKey.f6) { _handleLogout(); return true; }
+      if (event.logicalKey == LogicalKeyboardKey.f7) { setState(() => _selectedIndex = 6); return true; }
     }
     return false;
   }
@@ -294,9 +295,9 @@ class _RestaurantAdminPanelScreenState extends ConsumerState<RestaurantAdminPane
     Widget buildSidebar() => AdminSidebar(
           isDesktop: isDesktop,
           isExpanded: _isSidebarExpanded,
-          currentIndex: _selectedIndex.clamp(0, 5),
+          currentIndex: _selectedIndex.clamp(0, 6),
           onSelectIndex: (idx) {
-            setState(() => _selectedIndex = idx.clamp(0, 5));
+            setState(() => _selectedIndex = idx.clamp(0, 6));
             if (!isDesktop) Navigator.pop(context);
           },
           onToggleTheme: () => ref.read(themeProvider.notifier).toggleTheme(),
@@ -332,8 +333,8 @@ class _RestaurantAdminPanelScreenState extends ConsumerState<RestaurantAdminPane
         drawer: isDesktop ? null : Drawer(child: buildSidebar()),
         bottomNavigationBar: !isDesktop
             ? NavigationBar(
-                selectedIndex: _selectedIndex.clamp(0, 5),
-                onDestinationSelected: (idx) => setState(() => _selectedIndex = idx.clamp(0, 5)),
+                selectedIndex: _selectedIndex.clamp(0, 4),
+                onDestinationSelected: (idx) => setState(() => _selectedIndex = idx.clamp(0, 4)),
                 backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
                 indicatorColor: const Color(0xFF6366F1).withValues(alpha: 0.15),
                 destinations: const [
@@ -369,7 +370,7 @@ class _RestaurantAdminPanelScreenState extends ConsumerState<RestaurantAdminPane
                   }
                 },
                 onLogout: _handleLogout,
-                onSelectTab: (idx) => setState(() => _selectedIndex = idx.clamp(0, 5)),
+                onSelectTab: (idx) => setState(() => _selectedIndex = idx.clamp(0, 6)),
               ),
 
               // 2. MAIN BODY (Sidebar underneath on left, Content on right)
@@ -385,7 +386,7 @@ class _RestaurantAdminPanelScreenState extends ConsumerState<RestaurantAdminPane
                                 child: CircularProgressIndicator(color: Color(0xFF6366F1)),
                               )
                             : IndexedStack(
-                                index: _selectedIndex.clamp(0, 5),
+                                index: _selectedIndex.clamp(0, 6),
                                 children: [
                                   // TAB 0: DASHBOARD
                                   AdminDashboardTab(
@@ -457,6 +458,15 @@ class _RestaurantAdminPanelScreenState extends ConsumerState<RestaurantAdminPane
 
                                   // TAB 5: CERTIFIED POS HARDWARE STORE
                                   AdminHardwareStoreTab(
+                                    cardBg: cardBg,
+                                    borderColor: borderColor,
+                                    textColor: textColor,
+                                    subtitleColor: subtitleColor,
+                                    isDark: isDark,
+                                  ),
+
+                                  // TAB 6: STAFF ATTENDANCE (ATTENDX24 PRO)
+                                  AdminAttendanceTab(
                                     cardBg: cardBg,
                                     borderColor: borderColor,
                                     textColor: textColor,
