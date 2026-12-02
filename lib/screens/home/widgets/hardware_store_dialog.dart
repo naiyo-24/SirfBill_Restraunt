@@ -356,13 +356,31 @@ class _HardwareStoreDialogState extends State<HardwareStoreDialog> {
                       : LayoutBuilder(
                           builder: (context, constraints) {
                             final isWide = constraints.maxWidth > 700;
+                            if (!isWide) {
+                              return ListView.separated(
+                                padding: const EdgeInsets.all(16),
+                                itemCount: filteredProducts.length,
+                                separatorBuilder: (_, __) => const SizedBox(height: 14),
+                                itemBuilder: (context, index) => HardwareStoreProductCard(
+                                  product: filteredProducts[index],
+                                  isDark: isDark,
+                                  cardBg: cardBg,
+                                  textColor: textColor,
+                                  subtitleColor: subtitleColor,
+                                  borderColor: borderColor,
+                                  expandContent: false,
+                                  onInquire: _showOrderDialog,
+                                ),
+                              );
+                            }
+
                             return GridView.builder(
                               padding: const EdgeInsets.all(16),
-                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: isWide ? 2 : 1,
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
                                 crossAxisSpacing: 14,
                                 mainAxisSpacing: 14,
-                                mainAxisExtent: 275,
+                                mainAxisExtent: 470,
                               ),
                               itemCount: filteredProducts.length,
                               itemBuilder: (context, index) => HardwareStoreProductCard(
@@ -372,6 +390,7 @@ class _HardwareStoreDialogState extends State<HardwareStoreDialog> {
                                 textColor: textColor,
                                 subtitleColor: subtitleColor,
                                 borderColor: borderColor,
+                                expandContent: true,
                                 onInquire: _showOrderDialog,
                               ),
                             );

@@ -12,6 +12,7 @@ class HardwareStoreProductCard extends StatefulWidget {
   final Color textColor;
   final Color subtitleColor;
   final Color borderColor;
+  final bool expandContent;
   final void Function(HardwareProduct product) onInquire;
 
   const HardwareStoreProductCard({
@@ -22,6 +23,7 @@ class HardwareStoreProductCard extends StatefulWidget {
     required this.textColor,
     required this.subtitleColor,
     required this.borderColor,
+    this.expandContent = true,
     required this.onInquire,
   });
 
@@ -136,6 +138,7 @@ class _HardwareStoreProductCardState extends State<HardwareStoreProductCard> {
               onInquire: widget.onInquire,
             ),
             child: Column(
+              mainAxisSize: widget.expandContent ? MainAxisSize.max : MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Top Color Ribbon Strip
@@ -217,180 +220,190 @@ class _HardwareStoreProductCardState extends State<HardwareStoreProductCard> {
                 Divider(height: 1, color: widget.borderColor),
 
                 // Card Content
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Title
-                        Text(
-                          product.name,
-                          style: TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w900,
-                            color: widget.textColor,
-                            letterSpacing: -0.2,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          product.shortDescription.isNotEmpty
-                              ? product.shortDescription
-                              : '${product.brand} • ${product.modelNumber.isNotEmpty ? product.modelNumber : product.sku}',
-                          style: TextStyle(fontSize: 11, color: widget.subtitleColor),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 8),
-
-                        // Price & Discount Row
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              product.effectivePrice == 0 ? 'FREE' : inFormat.format(product.effectivePrice),
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF10B981),
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                            if (product.strikePrice > product.effectivePrice) ...[
-                              const SizedBox(width: 6),
-                              Text(
-                                inFormat.format(product.strikePrice),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: widget.subtitleColor,
-                                  decoration: TextDecoration.lineThrough,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  '${product.discountPercentage}% OFF',
-                                  style: const TextStyle(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: Color(0xFFD97706),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-
-                        const SizedBox(height: 6),
-                        const Divider(height: 1),
-                        const SizedBox(height: 6),
-
-                        // Specs Checklist
-                        ...displaySpecs.map((spec) => Padding(
-                              padding: const EdgeInsets.only(bottom: 3),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.check_circle_rounded, size: 12, color: accent),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      spec,
-                                      style: TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: widget.isDark ? Colors.white70 : const Color(0xFF334155),
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )),
-
-                        const Spacer(),
-
-                        // Warranty & In-Stock indicator
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.verified_user_rounded, size: 12, color: Color(0xFF10B981)),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '${product.warrantyMonths}M Warranty',
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF10B981),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: const Text(
-                                '● IN STOCK',
-                                style: TextStyle(
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF059669),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-
-                        // Polished Order Now CTA Button
-                        SizedBox(
-                          width: double.infinity,
-                          height: 38,
-                          child: ElevatedButton(
-                            onPressed: () => widget.onInquire(product),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF10B981),
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.shopping_bag_outlined, size: 15),
-                                SizedBox(width: 6),
-                                Text(
-                                  'Order via WhatsApp',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                if (widget.expandContent)
+                  Expanded(child: _buildCardBody(product, accent, inFormat, displaySpecs))
+                else
+                  _buildCardBody(product, accent, inFormat, displaySpecs),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildCardBody(
+    HardwareProduct product,
+    Color accent,
+    NumberFormat inFormat,
+    List<String> displaySpecs,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      child: Column(
+        mainAxisSize: widget.expandContent ? MainAxisSize.max : MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Title
+          Text(
+            product.name,
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w900,
+              color: widget.textColor,
+              letterSpacing: -0.2,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 3),
+          Text(
+            product.shortDescription.isNotEmpty
+                ? product.shortDescription
+                : '${product.brand} • ${product.modelNumber.isNotEmpty ? product.modelNumber : product.sku}',
+            style: TextStyle(fontSize: 11, color: widget.subtitleColor),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 8),
+
+          // Price & Discount Row
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              Text(
+                product.effectivePrice == 0 ? 'FREE' : inFormat.format(product.effectivePrice),
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF10B981),
+                  letterSpacing: -0.5,
+                ),
+              ),
+              if (product.strikePrice > product.effectivePrice) ...[
+                Text(
+                  inFormat.format(product.strikePrice),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: widget.subtitleColor,
+                    decoration: TextDecoration.lineThrough,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    '${product.discountPercentage}% OFF',
+                    style: const TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFFD97706),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+
+          const SizedBox(height: 6),
+          const Divider(height: 1),
+          const SizedBox(height: 6),
+
+          // Specs Checklist
+          ...displaySpecs.map((spec) => Padding(
+                padding: const EdgeInsets.only(bottom: 3),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Icon(Icons.check_circle_rounded, size: 12, color: accent),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        spec,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w500,
+                          color: widget.isDark ? Colors.white70 : const Color(0xFF334155),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              )),
+
+          if (widget.expandContent) const Spacer() else const SizedBox(height: 8),
+
+          // Warranty & In-Stock indicator
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.verified_user_rounded, size: 12, color: Color(0xFF10B981)),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${product.warrantyMonths}M Warranty',
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF10B981),
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: const Text(
+                  '● IN STOCK',
+                  style: TextStyle(
+                    fontSize: 8.5,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF059669),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+
+          // Polished Order Now CTA Button
+          SizedBox(
+            width: double.infinity,
+            height: 38,
+            child: ElevatedButton(
+              onPressed: () => widget.onInquire(product),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF10B981),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.shopping_bag_outlined, size: 15),
+                  SizedBox(width: 6),
+                  Text(
+                    'Order via WhatsApp',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
