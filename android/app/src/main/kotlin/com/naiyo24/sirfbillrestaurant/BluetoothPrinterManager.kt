@@ -1,4 +1,4 @@
-package com.example.manju_medical
+package com.naiyo24.sirfbillrestaurant
 
 import android.Manifest
 import android.app.Activity

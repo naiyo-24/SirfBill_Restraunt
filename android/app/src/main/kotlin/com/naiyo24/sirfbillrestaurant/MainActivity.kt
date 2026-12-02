@@ -1,4 +1,4 @@
-package com.example.manju_medical
+package com.naiyo24.sirfbillrestaurant
 
 import android.app.PendingIntent
 import android.content.BroadcastReceiver

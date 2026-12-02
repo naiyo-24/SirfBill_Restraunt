@@ -81,6 +81,7 @@ app.*.map.json
 
 # Compiled binaries
 *.apk
+*.aab
 
 # Environment & Secrets
 .env
