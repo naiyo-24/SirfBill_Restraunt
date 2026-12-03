@@ -13,7 +13,7 @@ jobs:
   build-windows:
     runs-on: windows-latest
     env:
-      RELEASE_TAG: ${{ github.ref_name != '' && startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.69' }}
+      RELEASE_TAG: ${{ github.ref_name != '' && startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.70' }}
 
     steps:
       - name: Checkout Code

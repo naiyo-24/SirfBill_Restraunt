@@ -166,18 +166,22 @@ class _StockAuditSectionState extends State<StockAuditSection> {
 
   Widget _buildEmptyState() {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.fact_check_outlined, size: 52, color: Colors.grey.shade400),
-          const SizedBox(height: 14),
-          const Text('No stock audits conducted', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 6),
-          const Text(
-            'Conduct physical counts to reconcile book stock with actual shelf balances',
-            style: TextStyle(fontSize: 13, color: Colors.grey),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.fact_check_outlined, size: 52, color: Colors.grey.shade400),
+            const SizedBox(height: 14),
+            const Text('No stock audits conducted', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 6),
+            const Text(
+              'Conduct physical counts to reconcile book stock with actual shelf balances',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: Colors.grey),
+            ),
+          ],
+        ),
       ),
     );
   }

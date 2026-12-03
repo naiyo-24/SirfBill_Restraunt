@@ -10,6 +10,7 @@ class PosCartBottomSection extends StatelessWidget {
   final bool isCompact;
   final ValueChanged<String> onNotesChanged;
   final VoidCallback onAddDiscount;
+  final VoidCallback? onRemoveDiscount;
   final VoidCallback onSaveHold;
   final VoidCallback onPrintKot;
   final VoidCallback? onPrintBill;
@@ -21,6 +22,7 @@ class PosCartBottomSection extends StatelessWidget {
     this.isCompact = false,
     required this.onNotesChanged,
     required this.onAddDiscount,
+    this.onRemoveDiscount,
     required this.onSaveHold,
     required this.onPrintKot,
     this.onPrintBill,
@@ -70,11 +72,13 @@ class PosCartBottomSection extends StatelessWidget {
           PosBillSummary(
             subtotal: posState.subtotal,
             discount: posState.discountAmount,
+            discountPercent: posState.discountPercent,
             gstPercent: posState.gstPercent,
             gstAmount: posState.gstAmount,
             grandTotal: posState.grandTotal,
             isCompact: isCompact,
             onAddDiscount: onAddDiscount,
+            onRemoveDiscount: onRemoveDiscount,
           ),
           SizedBox(height: isCompact ? 4 : 8),
 

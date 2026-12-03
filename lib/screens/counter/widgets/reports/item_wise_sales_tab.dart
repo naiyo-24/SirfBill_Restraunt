@@ -171,9 +171,14 @@ class _ItemWiseSalesTabState extends State<ItemWiseSalesTab> {
     // Available categories for filter pills
     final availableCategories = ['All', 'Veg', 'Non-Veg', ...sortedCategories.map((e) => e.key)];
 
+    final isCompactScreen = MediaQuery.sizeOf(context).width < 600;
+
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+      padding: EdgeInsets.symmetric(
+        horizontal: isCompactScreen ? 12 : 22,
+        vertical: isCompactScreen ? 14 : 20,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -309,8 +314,9 @@ class _ItemWiseSalesTabState extends State<ItemWiseSalesTab> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final w = constraints.maxWidth;
-        final cols = w < 600 ? 1 : (w < 1100 ? 2 : 4);
-        final aspect = w < 600 ? 2.6 : (w < 1100 ? 2.3 : 1.95);
+        final isNarrow = w < 600;
+        final cols = isNarrow ? 1 : (w < 1100 ? 2 : 4);
+        final aspect = isNarrow ? 2.15 : (w < 1100 ? 2.1 : 1.85);
 
         final items = [
           _MetricCardData(
@@ -358,15 +364,16 @@ class _ItemWiseSalesTabState extends State<ItemWiseSalesTab> {
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: cols,
-            mainAxisSpacing: 16,
+            mainAxisSpacing: isNarrow ? 12 : 16,
             crossAxisSpacing: 16,
             childAspectRatio: aspect,
+            mainAxisExtent: isNarrow ? 136 : null,
           ),
           itemCount: items.length,
           itemBuilder: (context, idx) {
             final card = items[idx];
             return Container(
-              padding: const EdgeInsets.all(18),
+              padding: EdgeInsets.all(isNarrow ? 14 : 18),
               decoration: BoxDecoration(
                 color: isDark ? const Color(0xFF1E293B) : Colors.white,
                 borderRadius: BorderRadius.circular(16),
@@ -427,15 +434,19 @@ class _ItemWiseSalesTabState extends State<ItemWiseSalesTab> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        card.value,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          color: isDark ? Colors.white : const Color(0xFF0F172A),
-                          letterSpacing: -0.5,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          card.value,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            letterSpacing: -0.5,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -497,44 +508,40 @@ class _ItemWiseSalesTabState extends State<ItemWiseSalesTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              // Search Field
-              Expanded(
-                child: Container(
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: borderColor),
-                  ),
-                  child: TextField(
-                    controller: _searchCtrl,
-                    onChanged: (val) => setState(() => _searchQuery = val),
-                    style: TextStyle(fontSize: 13, color: textColor),
-                    decoration: InputDecoration(
-                      hintText: 'Search dishes by name (e.g. Biryani, Tikka)...',
-                      hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
-                      prefixIcon: const Icon(Icons.search_rounded, size: 18, color: Color(0xFF94A3B8)),
-                      suffixIcon: _searchQuery.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.close_rounded, size: 16),
-                              onPressed: () {
-                                _searchCtrl.clear();
-                                setState(() => _searchQuery = '');
-                              },
-                            )
-                          : null,
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                    ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final stackFilterRow = constraints.maxWidth < 460;
+              final searchField = Container(
+                height: 42,
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: borderColor),
+                ),
+                child: TextField(
+                  controller: _searchCtrl,
+                  onChanged: (val) => setState(() => _searchQuery = val),
+                  style: TextStyle(fontSize: 13, color: textColor),
+                  decoration: InputDecoration(
+                    hintText: 'Search dishes by name (e.g. Biryani, Tikka)...',
+                    hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+                    prefixIcon: const Icon(Icons.search_rounded, size: 18, color: Color(0xFF94A3B8)),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 16),
+                            onPressed: () {
+                              _searchCtrl.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                          )
+                        : null,
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
                   ),
                 ),
-              ),
-              const SizedBox(width: 14),
+              );
 
-              // Sort Option Dropdown
-              Container(
+              final sortDropdown = Container(
                 height: 42,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
@@ -545,6 +552,7 @@ class _ItemWiseSalesTabState extends State<ItemWiseSalesTab> {
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _sortBy,
+                    isExpanded: stackFilterRow,
                     dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: textColor),
                     icon: const Icon(Icons.arrow_drop_down_rounded, color: Color(0xFF10B981)),
@@ -558,8 +566,27 @@ class _ItemWiseSalesTabState extends State<ItemWiseSalesTab> {
                     },
                   ),
                 ),
-              ),
-            ],
+              );
+
+              if (stackFilterRow) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    searchField,
+                    const SizedBox(height: 10),
+                    sortDropdown,
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(child: searchField),
+                  const SizedBox(width: 14),
+                  sortDropdown,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 12),
 
@@ -635,323 +662,434 @@ class _ItemWiseSalesTabState extends State<ItemWiseSalesTab> {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Card Header
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(Icons.leaderboard_rounded, color: Color(0xFF10B981), size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Top Performer Menu Leaderboard',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: textColor),
-                      ),
-                      Text(
-                        'Ranked by ${_sortBy == "quantity" ? "kitchen orders sold" : (_sortBy == "price" ? "average price realization" : "gross sales revenue")}',
-                        style: TextStyle(fontSize: 11, color: subtextColor),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    '${dishes.length} Items Listed',
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF10B981)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Divider(height: 1, color: borderColor),
-
-          // Table Header
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            color: isDark ? const Color(0xFF0F172A).withValues(alpha: 0.5) : const Color(0xFFF8FAFC),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 38,
-                  child: Text(
-                    '#',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: subtextColor),
-                  ),
-                ),
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    'DISH & CATEGORY',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: subtextColor),
-                  ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      'SHARE OF REVENUE',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: subtextColor),
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 70,
-                  child: Text(
-                    'QTY SOLD',
-                    textAlign: TextAlign.right,
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: subtextColor),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                SizedBox(
-                  width: 90,
-                  child: Text(
-                    'GROSS SALES',
-                    textAlign: TextAlign.right,
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: subtextColor),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Divider(height: 1, color: borderColor),
-
-          // Empty state
-          if (dishes.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 40),
-              child: Center(
-                child: Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isCompactTable = constraints.maxWidth < 680;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Card Header
+              Padding(
+                padding: EdgeInsets.all(isCompactTable ? 14 : 18),
+                child: Row(
                   children: [
-                    Icon(Icons.search_off_rounded, size: 40, color: subtextColor.withValues(alpha: 0.5)),
-                    const SizedBox(height: 10),
-                    Text(
-                      'No menu items matched your filter',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: subtextColor),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(Icons.leaderboard_rounded, color: Color(0xFF10B981), size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Top Performer Menu Leaderboard',
+                            style: TextStyle(fontSize: isCompactTable ? 14 : 15, fontWeight: FontWeight.w800, color: textColor),
+                          ),
+                          Text(
+                            'Ranked by ${_sortBy == "quantity" ? "kitchen orders sold" : (_sortBy == "price" ? "average price realization" : "gross sales revenue")}',
+                            style: TextStyle(fontSize: 11, color: subtextColor),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10B981).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '${dishes.length} Items Listed',
+                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF10B981)),
+                      ),
                     ),
                   ],
                 ),
               ),
-            )
-          else
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: dishes.length,
-              separatorBuilder: (_, __) => Divider(height: 1, color: borderColor.withValues(alpha: 0.5)),
-              itemBuilder: (context, index) {
-                final dish = dishes[index];
-                final revRatio = maxRevenue > 0 ? (dish.revenue / maxRevenue).clamp(0.0, 1.0) : 0.0;
-                final revPercent = totalRevenue > 0 ? ((dish.revenue / totalRevenue) * 100) : 0.0;
-                final resolvedCat = _resolveCategory(dish.name, dish.category);
-                final isDishVeg = _isVeg(dish.name);
-                final unitPrice = dish.quantitySold > 0 ? (dish.revenue / dish.quantitySold) : 0.0;
+              Divider(height: 1, color: borderColor),
 
-                // Rank badge styling
-                Color badgeBg;
-                Color badgeText;
-                Widget? trophyIcon;
-                if (index == 0) {
-                  badgeBg = const Color(0xFFFEF3C7);
-                  badgeText = const Color(0xFFD97706);
-                  trophyIcon = const Icon(Icons.emoji_events_rounded, size: 15, color: Color(0xFFD97706));
-                } else if (index == 1) {
-                  badgeBg = const Color(0xFFF1F5F9);
-                  badgeText = const Color(0xFF475569);
-                  trophyIcon = const Icon(Icons.workspace_premium_rounded, size: 15, color: Color(0xFF64748B));
-                } else if (index == 2) {
-                  badgeBg = const Color(0xFFFFEDD5);
-                  badgeText = const Color(0xFFC2410C);
-                  trophyIcon = const Icon(Icons.military_tech_rounded, size: 15, color: Color(0xFFC2410C));
-                } else {
-                  badgeBg = isDark ? const Color(0xFF334155) : const Color(0xFFF8FAFC);
-                  badgeText = const Color(0xFF94A3B8);
-                }
-
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              if (!isCompactTable) ...[
+                // Desktop Table Header
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                  color: isDark ? const Color(0xFF0F172A).withValues(alpha: 0.5) : const Color(0xFFF8FAFC),
                   child: Row(
                     children: [
-                      // Rank Icon
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(shape: BoxShape.circle, color: badgeBg),
-                        child: Center(
-                          child: trophyIcon ??
-                              Text(
-                                '#${index + 1}',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                  color: badgeText,
-                                ),
-                              ),
+                      SizedBox(
+                        width: 38,
+                        child: Text(
+                          '#',
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: subtextColor),
                         ),
                       ),
-                      const SizedBox(width: 12),
-
-                      // Dish Details
                       Expanded(
                         flex: 3,
-                        child: Row(
-                          children: [
-                            // Veg / Non-Veg Icon
-                            _buildFoodSymbol(isDishVeg),
-                            const SizedBox(width: 8),
-
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    dish.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: textColor,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                          decoration: BoxDecoration(
-                                            color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
-                                            borderRadius: BorderRadius.circular(4),
-                                          ),
-                                          child: Text(
-                                            resolvedCat,
-                                            style: const TextStyle(
-                                              fontSize: 9.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: Color(0xFF64748B),
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                            maxLines: 1,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 5),
-                                      Text(
-                                        '₹${unitPrice.toStringAsFixed(0)} / unit',
-                                        style: TextStyle(fontSize: 10, color: subtextColor),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          'DISH & CATEGORY',
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: subtextColor),
                         ),
                       ),
-
-                      // Revenue Share Progress Bar
                       Expanded(
                         flex: 2,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: LinearProgressIndicator(
-                                  value: revRatio,
-                                  minHeight: 7,
-                                  backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.12),
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    index == 0
-                                        ? const Color(0xFF10B981)
-                                        : (index == 1
-                                            ? const Color(0xFF0EA5E9)
-                                            : (index == 2 ? const Color(0xFFF59E0B) : const Color(0xFF64748B))),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                '${revPercent.toStringAsFixed(1)}% of total sales',
-                                style: const TextStyle(fontSize: 9.5, color: Color(0xFF94A3B8)),
-                              ),
-                            ],
+                          child: Text(
+                            'SHARE OF REVENUE',
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: subtextColor),
                           ),
                         ),
                       ),
-
-                      // Qty Sold
                       SizedBox(
                         width: 70,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              '${dish.quantitySold}',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                                color: textColor,
-                              ),
-                            ),
-                            const Text(
-                              'plates',
-                              style: TextStyle(fontSize: 9.5, color: Color(0xFF94A3B8)),
-                            ),
-                          ],
+                        child: Text(
+                          'QTY SOLD',
+                          textAlign: TextAlign.right,
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: subtextColor),
                         ),
                       ),
                       const SizedBox(width: 16),
-
-                      // Gross Revenue
                       SizedBox(
                         width: 90,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              '₹${dish.revenue.toStringAsFixed(0)}',
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF10B981),
-                              ),
-                            ),
-                            const Text(
-                              'revenue',
-                              style: TextStyle(fontSize: 9.5, color: Color(0xFF94A3B8)),
-                            ),
-                          ],
+                        child: Text(
+                          'GROSS SALES',
+                          textAlign: TextAlign.right,
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: subtextColor),
                         ),
                       ),
                     ],
                   ),
-                );
-              },
-            ),
-        ],
+                ),
+                Divider(height: 1, color: borderColor),
+              ],
+
+              // Empty state
+              if (dishes.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 40),
+                  child: Center(
+                    child: Column(
+                      children: [
+                        Icon(Icons.search_off_rounded, size: 40, color: subtextColor.withValues(alpha: 0.5)),
+                        const SizedBox(height: 10),
+                        Text(
+                          'No menu items matched your filter',
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: subtextColor),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: dishes.length,
+                  separatorBuilder: (_, __) => Divider(height: 1, color: borderColor.withValues(alpha: 0.5)),
+                  itemBuilder: (context, index) {
+                    final dish = dishes[index];
+                    final revRatio = maxRevenue > 0 ? (dish.revenue / maxRevenue).clamp(0.0, 1.0) : 0.0;
+                    final revPercent = totalRevenue > 0 ? ((dish.revenue / totalRevenue) * 100) : 0.0;
+                    final resolvedCat = _resolveCategory(dish.name, dish.category);
+                    final isDishVeg = _isVeg(dish.name);
+                    final unitPrice = dish.quantitySold > 0 ? (dish.revenue / dish.quantitySold) : 0.0;
+
+                    // Rank badge styling
+                    Color badgeBg;
+                    Color badgeText;
+                    Widget? trophyIcon;
+                    if (index == 0) {
+                      badgeBg = const Color(0xFFFEF3C7);
+                      badgeText = const Color(0xFFD97706);
+                      trophyIcon = const Icon(Icons.emoji_events_rounded, size: 15, color: Color(0xFFD97706));
+                    } else if (index == 1) {
+                      badgeBg = const Color(0xFFF1F5F9);
+                      badgeText = const Color(0xFF475569);
+                      trophyIcon = const Icon(Icons.workspace_premium_rounded, size: 15, color: Color(0xFF64748B));
+                    } else if (index == 2) {
+                      badgeBg = const Color(0xFFFFEDD5);
+                      badgeText = const Color(0xFFC2410C);
+                      trophyIcon = const Icon(Icons.military_tech_rounded, size: 15, color: Color(0xFFC2410C));
+                    } else {
+                      badgeBg = isDark ? const Color(0xFF334155) : const Color(0xFFF8FAFC);
+                      badgeText = const Color(0xFF94A3B8);
+                    }
+
+                    final barColor = index == 0
+                        ? const Color(0xFF10B981)
+                        : (index == 1
+                            ? const Color(0xFF0EA5E9)
+                            : (index == 2 ? const Color(0xFFF59E0B) : const Color(0xFF64748B)));
+
+                    final rankBadge = Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: badgeBg),
+                      child: Center(
+                        child: trophyIcon ??
+                            Text(
+                              '#${index + 1}',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: badgeText,
+                              ),
+                            ),
+                      ),
+                    );
+
+                    if (isCompactTable) {
+                      return Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                rankBadge,
+                                const SizedBox(width: 10),
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 3),
+                                  child: _buildFoodSymbol(isDishVeg),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        dish.name,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: textColor,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 4,
+                                        crossAxisAlignment: WrapCrossAlignment.center,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                                              borderRadius: BorderRadius.circular(4),
+                                            ),
+                                            child: Text(
+                                              resolvedCat,
+                                              style: const TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w600,
+                                                color: Color(0xFF64748B),
+                                              ),
+                                            ),
+                                          ),
+                                          Text(
+                                            '₹${unitPrice.toStringAsFixed(0)} / unit',
+                                            style: TextStyle(fontSize: 10.5, color: subtextColor),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      '₹${dish.revenue.toStringAsFixed(0)}',
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w900,
+                                        color: Color(0xFF10B981),
+                                      ),
+                                    ),
+                                    Text(
+                                      '${dish.quantitySold} plates',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: subtextColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: revRatio,
+                                minHeight: 6,
+                                backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.12),
+                                valueColor: AlwaysStoppedAnimation<Color>(barColor),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${revPercent.toStringAsFixed(1)}% of total sales',
+                              style: const TextStyle(fontSize: 10, color: Color(0xFF94A3B8)),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                      child: Row(
+                        children: [
+                          rankBadge,
+                          const SizedBox(width: 12),
+
+                          // Dish Details
+                          Expanded(
+                            flex: 3,
+                            child: Row(
+                              children: [
+                                _buildFoodSymbol(isDishVeg),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        dish.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: textColor,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Row(
+                                        children: [
+                                          Flexible(
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                                                borderRadius: BorderRadius.circular(4),
+                                              ),
+                                              child: Text(
+                                                resolvedCat,
+                                                style: const TextStyle(
+                                                  fontSize: 9.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Color(0xFF64748B),
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                                maxLines: 1,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Text(
+                                            '₹${unitPrice.toStringAsFixed(0)} / unit',
+                                            style: TextStyle(fontSize: 10, color: subtextColor),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          // Revenue Share Progress Bar
+                          Expanded(
+                            flex: 2,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: LinearProgressIndicator(
+                                      value: revRatio,
+                                      minHeight: 7,
+                                      backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.12),
+                                      valueColor: AlwaysStoppedAnimation<Color>(barColor),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    '${revPercent.toStringAsFixed(1)}% of total sales',
+                                    style: const TextStyle(fontSize: 9.5, color: Color(0xFF94A3B8)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          // Qty Sold
+                          SizedBox(
+                            width: 70,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  '${dish.quantitySold}',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: textColor,
+                                  ),
+                                ),
+                                const Text(
+                                  'plates',
+                                  style: TextStyle(fontSize: 9.5, color: Color(0xFF94A3B8)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+
+                          // Gross Revenue
+                          SizedBox(
+                            width: 90,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  '₹${dish.revenue.toStringAsFixed(0)}',
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w900,
+                                    color: Color(0xFF10B981),
+                                  ),
+                                ),
+                                const Text(
+                                  'revenue',
+                                  style: TextStyle(fontSize: 9.5, color: Color(0xFF94A3B8)),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -1049,24 +1187,31 @@ class _ItemWiseSalesTabState extends State<ItemWiseSalesTab> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              cat.key,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: textColor,
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(shape: BoxShape.circle, color: color),
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  cat.key,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: textColor,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           '₹${cat.value.$2.toStringAsFixed(0)} (${share.toStringAsFixed(1)}%)',
                           style: TextStyle(

@@ -41,84 +41,125 @@ class CrmSegmentBar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Row 1: Search + Add Customer Button
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: borderColor),
+          // Row 1: Search + Add Customer / Export Buttons
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final stackControls = isMobile || constraints.maxWidth < 540;
+              final searchBox = Container(
+                height: 42,
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: borderColor),
+                ),
+                child: TextField(
+                  controller: searchController,
+                  onChanged: onSearchChanged,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: isDark ? Colors.white : const Color(0xFF0F172A),
                   ),
-                  child: TextField(
-                    controller: searchController,
-                    onChanged: onSearchChanged,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  decoration: InputDecoration(
+                    hintText: 'Search by guest name, phone, or email...',
+                    hintStyle: TextStyle(
+                      fontSize: 12,
+                      color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
                     ),
-                    decoration: InputDecoration(
-                      hintText: 'Search by guest name, phone, or email...',
-                      hintStyle: TextStyle(
-                        fontSize: 12,
-                        color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
-                      ),
-                      prefixIcon: const Icon(Icons.search_rounded, size: 18),
-                      suffixIcon: searchController.text.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.close_rounded, size: 16),
-                              onPressed: () {
-                                searchController.clear();
-                                onSearchChanged('');
-                              },
-                            )
-                          : null,
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                    ),
+                    prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                    suffixIcon: searchController.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.close_rounded, size: 16),
+                            onPressed: () {
+                              searchController.clear();
+                              onSearchChanged('');
+                            },
+                          )
+                        : null,
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              IconButton(
-                icon: const Icon(Icons.refresh_rounded, size: 20),
-                tooltip: 'Refresh Guests',
-                onPressed: onRefresh,
-                style: IconButton.styleFrom(
-                  backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              );
+
+              final refreshButton = SizedBox(
+                width: 40,
+                height: 40,
+                child: IconButton(
+                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                  tooltip: 'Refresh Guests',
+                  onPressed: onRefresh,
+                  style: IconButton.styleFrom(
+                    backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              ElevatedButton.icon(
+              );
+
+              final addButton = ElevatedButton.icon(
                 icon: const Icon(Icons.person_add_rounded, size: 16),
-                label: Text(isMobile ? 'Add' : 'New Customer'),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(stackControls ? 'Add Customer' : 'New Customer'),
+                ),
                 onPressed: onAddCustomer,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF10B981),
                   foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16, vertical: 12),
+                  padding: EdgeInsets.symmetric(horizontal: stackControls ? 10 : 16, vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   elevation: 0,
                 ),
-              ),
-              if (onExport != null) ...[
-                const SizedBox(width: 8),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.file_download_outlined, size: 16),
-                  label: Text(isMobile ? 'Export' : 'Export Guests'),
-                  onPressed: onExport,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF8B5CF6),
-                    side: const BorderSide(color: Color(0xFF8B5CF6)),
-                    padding: EdgeInsets.symmetric(horizontal: isMobile ? 10 : 14, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ),
-                ),
-              ],
-            ],
+              );
+
+              final exportButton = onExport == null
+                  ? null
+                  : OutlinedButton.icon(
+                      icon: const Icon(Icons.file_download_outlined, size: 16),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(stackControls ? 'Export' : 'Export Guests'),
+                      ),
+                      onPressed: onExport,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF8B5CF6),
+                        side: const BorderSide(color: Color(0xFF8B5CF6)),
+                        padding: EdgeInsets.symmetric(horizontal: stackControls ? 10 : 14, vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    );
+
+              if (stackControls) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    searchBox,
+                    const SizedBox(height: 10),
+                    Row(
+                      spacing: 8,
+                      children: [
+                        refreshButton,
+                        Expanded(child: addButton),
+                        if (exportButton != null) Expanded(child: exportButton),
+                      ],
+                    ),
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(child: searchBox),
+                  const SizedBox(width: 10),
+                  refreshButton,
+                  const SizedBox(width: 10),
+                  addButton,
+                  if (exportButton != null) ...[
+                    const SizedBox(width: 8),
+                    exportButton,
+                  ],
+                ],
+              );
+            },
           ),
           const SizedBox(height: 12),
 

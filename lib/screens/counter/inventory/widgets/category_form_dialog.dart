@@ -92,8 +92,10 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isEditing = widget.initialCategory != null;
+    final isCompact = MediaQuery.sizeOf(context).width < 460;
 
     return Dialog(
+      insetPadding: EdgeInsets.symmetric(horizontal: isCompact ? 14 : 24, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
         width: 520,
@@ -101,7 +103,7 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
           maxWidth: 520,
           maxHeight: MediaQuery.of(context).size.height * 0.85,
         ),
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(isCompact ? 16 : 24),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1E293B) : Colors.white,
           borderRadius: BorderRadius.circular(16),
@@ -114,17 +116,22 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
             children: [
               // Header
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    isEditing ? 'Edit Storage Category' : 'New Storage Category',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  Expanded(
+                    child: Text(
+                      isEditing ? 'Edit Storage Category' : 'New Storage Category',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: isCompact ? 16.5 : 18,
+                        fontWeight: FontWeight.bold,
+                        color: isDark ? Colors.white : const Color(0xFF0F172A),
+                      ),
                     ),
                   ),
                   IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close, size: 20),
                   ),
@@ -194,14 +201,15 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 8),
-                      Row(
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
                         children: _colorPalette.map((hex) {
                           final isSelected = _selectedColorHex == hex;
                           final color = Color(int.parse('FF${hex.replaceAll('#', '')}', radix: 16));
                           return GestureDetector(
                             onTap: () => setState(() => _selectedColorHex = hex),
                             child: Container(
-                              margin: const EdgeInsets.only(right: 10),
                               width: 32,
                               height: 32,
                               decoration: BoxDecoration(
@@ -234,33 +242,38 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
 
               const SizedBox(height: 18),
               // Footer Actions
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  OutlinedButton(
-                    onPressed: _isSaving ? null : () => Navigator.pop(context),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 12),
-                  ElevatedButton(
-                    onPressed: _isSaving ? null : _submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF10B981),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    OutlinedButton(
+                      onPressed: _isSaving ? null : () => Navigator.pop(context),
+                      child: const Text('Cancel'),
                     ),
-                    child: _isSaving
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(isEditing ? 'Update Category' : 'Create Category'),
-                  ),
-                ],
+                    ElevatedButton(
+                      onPressed: _isSaving ? null : _submit,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF10B981),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                      ),
+                      child: _isSaving
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(isEditing ? 'Update Category' : 'Create Category'),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

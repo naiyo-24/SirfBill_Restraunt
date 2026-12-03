@@ -226,14 +226,20 @@ class _PhysicalCountAuditDialogState extends State<PhysicalCountAuditDialog> {
     }).toList();
 
     final enteredCount = _rows.where((r) => r.physicalCount != null).length;
+    final isCompact = MediaQuery.sizeOf(context).width < 560;
 
     return Dialog(
+      insetPadding: EdgeInsets.symmetric(horizontal: isCompact ? 12 : 40, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
         width: 860,
-        height: 640,
-        padding: const EdgeInsets.all(24),
+        constraints: BoxConstraints(
+          maxWidth: 860,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+        ),
+        padding: EdgeInsets.all(isCompact ? 16 : 24),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
@@ -252,52 +258,46 @@ class _PhysicalCountAuditDialogState extends State<PhysicalCountAuditDialog> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Bulk Physical Stock Audit', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                      Text('Bulk Physical Stock Audit', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
                       Text('Count shelf items and reconcile against live ledger balances', style: TextStyle(fontSize: 12, color: Colors.grey)),
                     ],
                   ),
                 ),
                 IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(Icons.close, size: 20),
                   tooltip: 'Close',
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
 
             // Top Bar Controls: Notes + Search + Count Indicator
-            Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: TextField(
-                    controller: _notesCtrl,
-                    decoration: InputDecoration(
-                      labelText: 'Audit Batch Notes',
-                      prefixIcon: const Icon(Icons.edit_note, size: 20),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final notesField = TextField(
+                  controller: _notesCtrl,
+                  decoration: InputDecoration(
+                    labelText: 'Audit Batch Notes',
+                    prefixIcon: const Icon(Icons.edit_note, size: 20),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: TextField(
-                    controller: _searchCtrl,
-                    onChanged: (v) => setState(() => _searchQuery = v),
-                    decoration: InputDecoration(
-                      hintText: 'Search items...',
-                      prefixIcon: const Icon(Icons.search, size: 18),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    ),
+                );
+                final searchField = TextField(
+                  controller: _searchCtrl,
+                  onChanged: (v) => setState(() => _searchQuery = v),
+                  decoration: InputDecoration(
+                    hintText: 'Search items...',
+                    prefixIcon: const Icon(Icons.search, size: 18),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                );
+                final countBadge = Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
                     color: enteredCount > 0 ? const Color(0xFF10B981).withValues(alpha: 0.12) : Colors.grey.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
@@ -310,27 +310,61 @@ class _PhysicalCountAuditDialogState extends State<PhysicalCountAuditDialog> {
                       color: enteredCount > 0 ? const Color(0xFF10B981) : Colors.grey,
                     ),
                   ),
-                ),
-              ],
+                );
+
+                if (constraints.maxWidth < 540) {
+                  return Column(
+                    children: [
+                      notesField,
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(child: searchField),
+                          const SizedBox(width: 8),
+                          countBadge,
+                        ],
+                      ),
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(flex: 3, child: notesField),
+                    const SizedBox(width: 12),
+                    Expanded(flex: 2, child: searchField),
+                    const SizedBox(width: 12),
+                    countBadge,
+                  ],
+                );
+              },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
 
             // Table Header
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Row(
-                children: [
-                  Expanded(flex: 3, child: Text('Commodity / Storage', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                  Expanded(flex: 2, child: Text('Book Balance', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                  Expanded(flex: 2, child: Text('Physical Count', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                  Expanded(flex: 2, child: Text('Entry Unit', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                  Expanded(flex: 2, child: Text('Calculated Variance', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                ],
-              ),
+              child: isCompact
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('COMMODITIES TO COUNT', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5)),
+                        Text('${filtered.length} items', style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w600)),
+                      ],
+                    )
+                  : const Row(
+                      children: [
+                        Expanded(flex: 3, child: Text('Commodity / Storage', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                        Expanded(flex: 2, child: Text('Book Balance', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                        Expanded(flex: 2, child: Text('Physical Count', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                        Expanded(flex: 2, child: Text('Entry Unit', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                        Expanded(flex: 2, child: Text('Calculated Variance', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                      ],
+                    ),
             ),
             const SizedBox(height: 6),
 
@@ -339,44 +373,52 @@ class _PhysicalCountAuditDialogState extends State<PhysicalCountAuditDialog> {
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator(color: Color(0xFF10B981)))
                   : filtered.isEmpty
-                      ? const Center(child: Text('No commodities found matching filter'))
+                      ? const Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            child: Text('No commodities found matching filter', textAlign: TextAlign.center),
+                          ),
+                        )
                       : ListView.separated(
                           itemCount: filtered.length,
                           separatorBuilder: (_, __) => Divider(height: 1, color: borderColor),
                           itemBuilder: (ctx, index) {
                             final row = filtered[index];
-                            return _buildAuditItemRow(row, isDark);
+                            return _buildAuditItemRow(row, isDark, isCompact);
                           },
                         ),
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
 
             // Actions Bottom Bar
-            Wrap(
-              alignment: WrapAlignment.end,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 12,
-              runSpacing: 8,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton.icon(
-                  onPressed: _isSubmitting ? null : _submitAuditBatch,
-                  icon: _isSubmitting
-                      ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.send_rounded, size: 15),
-                  label: Text(_isSubmitting ? 'Posting...' : 'Submit Batch ($enteredCount items)'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF10B981),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Cancel'),
                   ),
-                ),
-              ],
+                  ElevatedButton.icon(
+                    onPressed: _isSubmitting ? null : _submitAuditBatch,
+                    icon: _isSubmitting
+                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : const Icon(Icons.send_rounded, size: 15),
+                    label: Text(_isSubmitting ? 'Posting...' : 'Submit Batch ($enteredCount items)'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF10B981),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -384,7 +426,7 @@ class _PhysicalCountAuditDialogState extends State<PhysicalCountAuditDialog> {
     );
   }
 
-  Widget _buildAuditItemRow(AuditRowItem row, bool isDark) {
+  Widget _buildAuditItemRow(AuditRowItem row, bool isDark, bool isCompact) {
     final variance = row.varianceRecipeUom;
     final ing = row.ingredient;
 
@@ -401,6 +443,76 @@ class _PhysicalCountAuditDialogState extends State<PhysicalCountAuditDialog> {
         varianceColor = Colors.green;
         varianceText = '0.00 (Balanced)';
       }
+    }
+
+    final countInput = SizedBox(
+      height: 38,
+      child: TextField(
+        controller: row.countController,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          hintText: 'Enter count',
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        ),
+        style: const TextStyle(fontSize: 13),
+      ),
+    );
+
+    final unitToggle = DropdownButton<String>(
+      value: row.inputUom,
+      isDense: true,
+      isExpanded: true,
+      underline: const SizedBox(),
+      items: [
+        DropdownMenuItem(value: 'PURCHASE', child: Text(ing.purchaseUom, style: const TextStyle(fontSize: 12))),
+        DropdownMenuItem(value: 'RECIPE', child: Text(ing.recipeUom, style: const TextStyle(fontSize: 12))),
+      ],
+      onChanged: (val) {
+        if (val != null) setState(() => row.inputUom = val);
+      },
+    );
+
+    if (isCompact) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(ing.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      Text('${ing.code} • ${ing.storageLocation}', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('Book: ${ing.formattedStock}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 11.5)),
+                    Text('Var: $varianceText', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5, color: varianceColor)),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(flex: 3, child: countInput),
+                const SizedBox(width: 8),
+                Expanded(flex: 2, child: unitToggle),
+              ],
+            ),
+          ],
+        ),
+      );
     }
 
     return Padding(
@@ -426,41 +538,11 @@ class _PhysicalCountAuditDialogState extends State<PhysicalCountAuditDialog> {
           ),
 
           // Physical Count TextField
-          Expanded(
-            flex: 2,
-            child: SizedBox(
-              height: 38,
-              child: TextField(
-                controller: row.countController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: 'Enter count',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                ),
-                style: const TextStyle(fontSize: 13),
-              ),
-            ),
-          ),
+          Expanded(flex: 2, child: countInput),
           const SizedBox(width: 8),
 
           // Entry Unit Toggle
-          Expanded(
-            flex: 2,
-            child: DropdownButton<String>(
-              value: row.inputUom,
-              isDense: true,
-              underline: const SizedBox(),
-              items: [
-                DropdownMenuItem(value: 'PURCHASE', child: Text(ing.purchaseUom, style: const TextStyle(fontSize: 12))),
-                DropdownMenuItem(value: 'RECIPE', child: Text(ing.recipeUom, style: const TextStyle(fontSize: 12))),
-              ],
-              onChanged: (val) {
-                if (val != null) setState(() => row.inputUom = val);
-              },
-            ),
-          ),
+          Expanded(flex: 2, child: unitToggle),
 
           // Variance Result
           Expanded(

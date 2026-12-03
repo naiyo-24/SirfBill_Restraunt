@@ -73,11 +73,15 @@ class _MenuItemAddonsEditorState extends State<MenuItemAddonsEditor> {
             children: [
               const Icon(Icons.extension_rounded, size: 17, color: Color(0xFF10B981)),
               const SizedBox(width: 8),
-              const Text(
-                'Dish Add-ons (e.g. Extra Cheese, Mayo, Dip)',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+              const Expanded(
+                child: Text(
+                  'Dish Add-ons (e.g. Extra Cheese, Mayo, Dip)',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 '${_addons.length} Add-on${_addons.length == 1 ? "" : "s"}',
                 style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
@@ -103,9 +107,13 @@ class _MenuItemAddonsEditorState extends State<MenuItemAddonsEditor> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        a.name,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                      Flexible(
+                        child: Text(
+                          a.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -133,41 +141,35 @@ class _MenuItemAddonsEditorState extends State<MenuItemAddonsEditor> {
           const SizedBox(height: 12),
 
           // Addon Inputs
-          Row(
-            children: [
-              Expanded(
-                flex: 5,
-                child: TextField(
-                  controller: _nameController,
-                  style: const TextStyle(fontSize: 12.5),
-                  decoration: InputDecoration(
-                    hintText: 'Add-on name (e.g. Extra Cheese)',
-                    hintStyle: const TextStyle(fontSize: 11.5),
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide(color: borderColor)),
-                  ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final nameField = TextField(
+                controller: _nameController,
+                style: const TextStyle(fontSize: 12.5),
+                decoration: InputDecoration(
+                  hintText: 'Add-on name (e.g. Extra Cheese)',
+                  hintStyle: const TextStyle(fontSize: 11.5),
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide(color: borderColor)),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 3,
-                child: TextField(
-                  controller: _priceController,
-                  keyboardType: TextInputType.number,
-                  style: const TextStyle(fontSize: 12.5),
-                  decoration: InputDecoration(
-                    prefixText: '₹ ',
-                    hintText: 'Price',
-                    hintStyle: const TextStyle(fontSize: 11.5),
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide(color: borderColor)),
-                  ),
+              );
+
+              final priceField = TextField(
+                controller: _priceController,
+                keyboardType: TextInputType.number,
+                style: const TextStyle(fontSize: 12.5),
+                decoration: InputDecoration(
+                  prefixText: '₹ ',
+                  hintText: 'Price',
+                  hintStyle: const TextStyle(fontSize: 11.5),
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide(color: borderColor)),
                 ),
-              ),
-              const SizedBox(width: 8),
-              ElevatedButton.icon(
+              );
+
+              final addButton = ElevatedButton.icon(
                 onPressed: _handleAddon,
                 icon: const Icon(Icons.add, size: 15),
                 label: const Text('Add', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
@@ -177,8 +179,35 @@ class _MenuItemAddonsEditorState extends State<MenuItemAddonsEditor> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
                 ),
-              ),
-            ],
+              );
+
+              if (constraints.maxWidth < 340) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    nameField,
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(child: priceField),
+                        const SizedBox(width: 8),
+                        addButton,
+                      ],
+                    ),
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(flex: 5, child: nameField),
+                  const SizedBox(width: 8),
+                  Expanded(flex: 3, child: priceField),
+                  const SizedBox(width: 8),
+                  addButton,
+                ],
+              );
+            },
           ),
         ],
       ),

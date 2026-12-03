@@ -114,35 +114,50 @@ class _FoodCostReconciliationCardState extends State<FoodCostReconciliationCard>
   }
 
   Widget _buildHeader(BuildContext context, bool isDark) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final headerText = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Actual vs. Theoretical Food Cost Reconciliation',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: isDark ? Colors.white : const Color(0xFF0F172A),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Theoretical cost is computed by POS Recipe BOM consumption. Variances are attributed to Recorded Wastage and Unrecorded Prep Loss/Spillage in kitchen operations.',
+              style: TextStyle(
+                fontSize: 12,
+                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+              ),
+            ),
+          ],
+        );
+
+        if (constraints.maxWidth < 580) {
+          return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Actual vs. Theoretical Food Cost Reconciliation',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : const Color(0xFF0F172A),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Theoretical cost is computed by POS Recipe BOM consumption. Variances are attributed to Recorded Wastage and Unrecorded Prep Loss/Spillage in kitchen operations.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                ),
-              ),
+              headerText,
+              const SizedBox(height: 12),
+              _buildTimeframeSelector(isDark),
             ],
-          ),
-        ),
-        const SizedBox(width: 16),
-        _buildTimeframeSelector(isDark),
-      ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: headerText),
+            const SizedBox(width: 16),
+            _buildTimeframeSelector(isDark),
+          ],
+        );
+      },
     );
   }
 
@@ -203,12 +218,17 @@ class _FoodCostReconciliationCardState extends State<FoodCostReconciliationCard>
   Widget _buildKpiMetrics(BuildContext context, bool isDark, FoodCostSummaryData summary) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth > 900;
-        final cardWidth = isWide ? (constraints.maxWidth - 48) / 4 : (constraints.maxWidth - 16) / 2;
+        final maxW = constraints.maxWidth;
+        final isWide = maxW > 900;
+        final isVeryNarrow = maxW < 300;
+        final spacing = maxW < 500 ? 10.0 : 16.0;
+        final cardWidth = isWide
+            ? (maxW - (spacing * 3)) / 4
+            : (isVeryNarrow ? maxW : (maxW - spacing) / 2);
 
         return Wrap(
-          spacing: 16,
-          runSpacing: 16,
+          spacing: spacing,
+          runSpacing: spacing,
           children: [
             _buildMetricTile(
               title: 'Theoretical Cost (BOM)',
@@ -265,7 +285,7 @@ class _FoodCostReconciliationCardState extends State<FoodCostReconciliationCard>
   }) {
     return Container(
       width: width,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(10),
@@ -277,31 +297,42 @@ class _FoodCostReconciliationCardState extends State<FoodCostReconciliationCard>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                  ),
                 ),
               ),
+              const SizedBox(width: 6),
               Icon(icon, size: 16, color: accentColor),
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-              color: isDark ? Colors.white : const Color(0xFF0F172A),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: isDark ? Colors.white : const Color(0xFF0F172A),
+              ),
             ),
           ),
           const SizedBox(height: 2),
           Text(
             subtitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,

@@ -5,11 +5,13 @@ import 'pos_menu_card.dart';
 class PosMenuGrid extends StatefulWidget {
   final List<PosMenuItem> items;
   final ValueChanged<PosMenuItem> onAddItem;
+  final Map<String, int> cartQuantities;
 
   const PosMenuGrid({
     super.key,
     required this.items,
     required this.onAddItem,
+    this.cartQuantities = const {},
   });
 
   @override
@@ -84,6 +86,7 @@ class _PosMenuGridState extends State<PosMenuGrid> {
               final item = widget.items[index];
               return PosMenuCard(
                 item: item,
+                cartQuantity: widget.cartQuantities[item.id] ?? 0,
                 onAdd: () => widget.onAddItem(item),
               );
             },

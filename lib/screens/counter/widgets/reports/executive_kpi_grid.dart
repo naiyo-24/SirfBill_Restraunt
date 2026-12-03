@@ -39,7 +39,7 @@ class ExecutiveKpiGrid extends StatelessWidget {
       builder: (context, constraints) {
         final w = constraints.maxWidth;
         final cols = w < 650 ? 2 : (w < 1100 ? 3 : 6);
-        final aspect = w < 650 ? 1.6 : (w < 1100 ? 1.85 : 1.65);
+        final aspect = w < 650 ? 1.35 : (w < 1100 ? 1.85 : 1.65);
 
         final inrFmt = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 2);
 
@@ -123,7 +123,7 @@ class ExecutiveKpiGrid extends StatelessWidget {
     final textMuted = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(16),
@@ -172,13 +172,17 @@ class ExecutiveKpiGrid extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                kpi.value,
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w900,
-                  color: textHeading,
-                  letterSpacing: -0.5,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  kpi.value,
+                  style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w900,
+                    color: textHeading,
+                    letterSpacing: -0.5,
+                  ),
                 ),
               ),
               const SizedBox(height: 3),

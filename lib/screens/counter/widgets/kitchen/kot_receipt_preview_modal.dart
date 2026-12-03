@@ -11,6 +11,7 @@ class KotReceiptPreviewModal extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
         child: Padding(
@@ -107,13 +108,21 @@ class KotReceiptPreviewModal extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
+                    flex: 2,
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Close'),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+                      ),
+                      child: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Close', maxLines: 1),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
+                    flex: 3,
                     child: ElevatedButton.icon(
                       onPressed: () async {
                         Navigator.pop(context);
@@ -142,9 +151,13 @@ class KotReceiptPreviewModal extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF10B981),
                         foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
                       ),
                       icon: const Icon(Icons.print_rounded, size: 16),
-                      label: const Text('Print Now'),
+                      label: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Print Now', maxLines: 1),
+                      ),
                     ),
                   ),
                 ],

@@ -155,15 +155,22 @@ class _StockTransfersSectionState extends State<StockTransfersSection> {
 
   Widget _buildEmptyState() {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.swap_horiz_rounded, size: 48, color: Colors.grey.shade400),
-          const SizedBox(height: 12),
-          const Text('No stock transfers found', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-          const SizedBox(height: 4),
-          const Text('Requisition and transfer commodities across Commissary, Stations and Outlets', style: TextStyle(fontSize: 12, color: Colors.grey)),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.swap_horiz_rounded, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 12),
+            const Text('No stock transfers found', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+            const SizedBox(height: 4),
+            const Text(
+              'Requisition and transfer commodities across Commissary, Stations and Outlets',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+          ],
+        ),
       ),
     );
   }

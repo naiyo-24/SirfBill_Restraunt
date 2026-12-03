@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 enum ResponsiveType { mobile, tablet, desktop }
 
+/// Centralized responsive breakpoints, viewport sizing, and adaptive typography/spacing helpers.
 class Responsive extends StatelessWidget {
   final Widget mobile;
   final Widget? tablet;
@@ -14,27 +15,36 @@ class Responsive extends StatelessWidget {
     required this.desktop,
   });
 
-  static bool isNarrowMobile(BuildContext context) =>
-      MediaQuery.of(context).size.width < 500;
-
-  static bool isMobile(BuildContext context) =>
-      MediaQuery.of(context).size.width < 850;
-
-  static bool isTablet(BuildContext context) =>
-      MediaQuery.of(context).size.width >= 850 &&
-      MediaQuery.of(context).size.width < 1100;
-
-  static bool isDesktop(BuildContext context) =>
-      MediaQuery.of(context).size.width >= 1100;
-
   static double width(BuildContext context) =>
-      MediaQuery.of(context).size.width;
+      MediaQuery.sizeOf(context).width;
 
   static double height(BuildContext context) =>
-      MediaQuery.of(context).size.height;
+      MediaQuery.sizeOf(context).height;
+
+  static bool isSmallPhone(BuildContext context) => width(context) < 360;
+
+  static bool isNarrowMobile(BuildContext context) => width(context) < 500;
+
+  static bool isMobile(BuildContext context) => width(context) < 850;
+
+  static bool isTablet(BuildContext context) =>
+      width(context) >= 850 && width(context) < 1100;
+
+  static bool isDesktop(BuildContext context) => width(context) >= 1100;
+
+  static double scale(BuildContext context) {
+    final screenWidth = width(context);
+    return (screenWidth / 390).clamp(0.85, 1.15);
+  }
+
+  static double fontSize(BuildContext context, double size) =>
+      size * scale(context);
+
+  static double spacing(BuildContext context, double size) =>
+      size * scale(context);
 
   static ResponsiveType getType(BuildContext context) {
-    final w = MediaQuery.of(context).size.width;
+    final w = width(context);
     if (w >= 1100) return ResponsiveType.desktop;
     if (w >= 850) return ResponsiveType.tablet;
     return ResponsiveType.mobile;
@@ -42,10 +52,10 @@ class Responsive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Size size = MediaQuery.of(context).size;
-    if (size.width >= 1100) {
+    final w = width(context);
+    if (w >= 1100) {
       return desktop;
-    } else if (size.width >= 850 && tablet != null) {
+    } else if (w >= 850 && tablet != null) {
       return tablet!;
     } else {
       return mobile;
@@ -71,10 +81,10 @@ class ResponsiveSplitView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bool isDesktop =
+    final isWide =
         Responsive.isDesktop(context) || Responsive.isTablet(context);
 
-    if (isDesktop) {
+    if (isWide) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -83,16 +93,16 @@ class ResponsiveSplitView extends StatelessWidget {
           if (showRightPane) Expanded(flex: rightFlex, child: rightPane),
         ],
       );
-    } else {
-      return SingleChildScrollView(
-        child: Column(
-          children: [
-            leftPane,
-            if (showRightPane) const SizedBox(height: 24),
-            if (showRightPane) rightPane,
-          ],
-        ),
-      );
     }
+
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          leftPane,
+          if (showRightPane) const SizedBox(height: 24),
+          if (showRightPane) rightPane,
+        ],
+      ),
+    );
   }
 }

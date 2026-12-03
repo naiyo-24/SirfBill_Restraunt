@@ -175,12 +175,12 @@ class DashboardHeader extends StatelessWidget {
           child: Image.asset(
             isDark ? 'assets/LOGO_DM.png' : 'assets/LOGO.png',
             height: isMobile
-                ? 65
+                ? 48
                 : (isTablet
                     ? (isCompactHeight ? 80 : 95)
                     : (isCompactHeight ? 95 : 145)),
             width: isMobile
-                ? 160
+                ? 135
                 : (isTablet
                     ? (isCompactHeight ? 200 : 240)
                     : (isCompactHeight ? 240 : 340)),
@@ -229,7 +229,7 @@ class DashboardHeader extends StatelessWidget {
           child: RichText(
             text: TextSpan(
               style: TextStyle(
-                fontSize: isWeb ? 32 : (isMobile ? 20 : (isTablet ? 22 : 24)),
+                fontSize: isWeb ? 32 : (isMobile ? 18.5 : (isTablet ? 22 : 24)),
                 fontWeight: FontWeight.w900,
                 color: isDark ? Colors.white : const Color(0xFF0F172A),
                 letterSpacing: -0.5,

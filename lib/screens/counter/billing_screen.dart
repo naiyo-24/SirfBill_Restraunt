@@ -277,6 +277,26 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
     posNotifier.clearCart();
   }
 
+  void _addMenuItemWithFeedback(
+    PosMenuItem item,
+    RestaurantPosNotifier posNotifier, {
+    List<PosMenuItemAddon> addons = const [],
+  }) {
+    if (!item.isAvailable) return;
+    posNotifier.addItem(item, addons: addons);
+    final updatedQty = ref
+        .read(restaurantPosProvider)
+        .cart
+        .where((c) => c.item.id == item.id)
+        .fold<int>(0, (sum, c) => sum + c.quantity);
+    AppToast.show(
+      context,
+      '${item.name} added to cart (×$updatedQty)',
+      type: AppNotificationType.success,
+      duration: const Duration(milliseconds: 1100),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final posState = ref.watch(restaurantPosProvider);
@@ -317,6 +337,12 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
       return matchesCategory && matchesSearch;
     }).toList();
 
+    final cartQuantities = <String, int>{};
+    for (final cartItem in posState.cart) {
+      cartQuantities[cartItem.item.id] =
+          (cartQuantities[cartItem.item.id] ?? 0) + cartItem.quantity;
+    }
+
     // Reusable Menu Section
     final menuWidget = PosMenuSection(
       isLoading: _isLoading,
@@ -324,16 +350,21 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
       categories: _categories,
       catalog: liveCatalog,
       filteredItems: filteredItems,
+      cartQuantities: cartQuantities,
       onSelectCategory: posNotifier.setCategory,
       onAddItem: (item) {
         if (item.addons.isNotEmpty) {
           PosItemAddonSheet.show(
             context,
             item: item,
-            onConfirm: (selectedAddons) => posNotifier.addItem(item, addons: selectedAddons),
+            onConfirm: (selectedAddons) => _addMenuItemWithFeedback(
+              item,
+              posNotifier,
+              addons: selectedAddons,
+            ),
           );
         } else {
-          posNotifier.addItem(item);
+          _addMenuItemWithFeedback(item, posNotifier);
         }
       },
       onReloadMenu: _loadMenuData,

@@ -106,7 +106,7 @@ class OrderManagementScreen extends ConsumerWidget {
 
                             if (width < 500) {
                               crossAxisCount = 1;
-                              childAspectRatio = 1.85;
+                              childAspectRatio = width < 380 ? 1.38 : 1.48;
                             } else if (width < 800) {
                               crossAxisCount = 2;
                               childAspectRatio = 1.35;

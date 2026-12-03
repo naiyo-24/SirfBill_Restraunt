@@ -5,11 +5,13 @@ import '../../../../utils/app_image_cache_manager.dart';
 class PosMenuCard extends StatelessWidget {
   final PosMenuItem item;
   final VoidCallback onAdd;
+  final int cartQuantity;
 
   const PosMenuCard({
     super.key,
     required this.item,
     required this.onAdd,
+    this.cartQuantity = 0,
   });
 
   static const Map<String, String> foodImages = {
@@ -39,10 +41,13 @@ class PosMenuCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isOutOfStock = !item.isAvailable;
+    final isAdded = !isOutOfStock && cartQuantity > 0;
     final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
     final borderColor = isOutOfStock
         ? const Color(0xFFEF4444).withValues(alpha: 0.4)
-        : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0));
+        : (isAdded
+            ? const Color(0xFF10B981)
+            : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)));
     final imgUrl = item.imageUrl ?? foodImages[item.name];
 
     return InkWell(
@@ -54,10 +59,17 @@ class PosMenuCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: cardBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor, width: isOutOfStock ? 1.4 : 1.0),
+            border: Border.all(
+              color: borderColor,
+              width: isOutOfStock ? 1.4 : (isAdded ? 2.0 : 1.0),
+            ),
             boxShadow: [
               BoxShadow(
-                color: isDark ? Colors.black.withValues(alpha: 0.2) : const Color(0xFF0F172A).withValues(alpha: 0.04),
+                color: isAdded
+                    ? const Color(0xFF10B981).withValues(alpha: 0.14)
+                    : (isDark
+                        ? Colors.black.withValues(alpha: 0.2)
+                        : const Color(0xFF0F172A).withValues(alpha: 0.04)),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -140,6 +152,38 @@ class PosMenuCard extends StatelessWidget {
                         ),
                       ),
 
+                    // Added indicator badge - when item is in cart
+                    if (isAdded)
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF10B981),
+                            borderRadius: BorderRadius.circular(6),
+                            boxShadow: const [
+                              BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 1)),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.check_circle_rounded, size: 10, color: Colors.white),
+                              const SizedBox(width: 3),
+                              Text(
+                                'Added ×$cartQuantity',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
                     // Add button overlay - only if in stock
                     if (!isOutOfStock)
                       Positioned(
@@ -147,14 +191,18 @@ class PosMenuCard extends StatelessWidget {
                         right: 4,
                         child: Container(
                           padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
+                          decoration: BoxDecoration(
+                            color: isAdded ? const Color(0xFF10B981) : Colors.white,
                             shape: BoxShape.circle,
-                            boxShadow: [
+                            boxShadow: const [
                               BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
                             ],
                           ),
-                          child: const Icon(Icons.add_rounded, size: 14, color: Color(0xFF10B981)),
+                          child: Icon(
+                            Icons.add_rounded,
+                            size: 14,
+                            color: isAdded ? Colors.white : const Color(0xFF10B981),
+                          ),
                         ),
                       ),
                   ],

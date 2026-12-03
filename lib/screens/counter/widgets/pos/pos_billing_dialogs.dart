@@ -28,11 +28,15 @@ class PosBillingDialogs {
   /// Opens a quick preset discount selector dialog.
   static void showDiscountDialog(
     BuildContext context,
-    RestaurantPosNotifier notifier,
-  ) {
+    RestaurantPosNotifier notifier, {
+    double currentDiscountPercent = 0.0,
+  }) {
     showDialog(
       context: context,
-      builder: (ctx) => DiscountDialog(notifier: notifier),
+      builder: (ctx) => DiscountDialog(
+        notifier: notifier,
+        currentDiscountPercent: currentDiscountPercent,
+      ),
     );
   }
 

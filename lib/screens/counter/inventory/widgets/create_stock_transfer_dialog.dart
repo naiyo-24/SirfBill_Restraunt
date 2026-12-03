@@ -152,14 +152,17 @@ class _CreateStockTransferDialogState extends State<CreateStockTransferDialog> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
+    final isCompact = MediaQuery.sizeOf(context).width < 520;
 
     return Dialog(
+      insetPadding: EdgeInsets.symmetric(horizontal: isCompact ? 14 : 40, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
         width: 820,
-        height: 670,
-        padding: const EdgeInsets.all(24),
+        constraints: BoxConstraints(maxWidth: 820, maxHeight: MediaQuery.sizeOf(context).height * 0.88),
+        padding: EdgeInsets.all(isCompact ? 16 : 24),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -174,23 +177,28 @@ class _CreateStockTransferDialogState extends State<CreateStockTransferDialog> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Initiate Stock Transfer', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                      Text('Initiate Stock Transfer', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
                       Text('Requisition food commodities across outlets or kitchen stations', style: TextStyle(fontSize: 12, color: Colors.grey)),
                     ],
                   ),
                 ),
-                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close, size: 20),
+                ),
               ],
             ),
             const SizedBox(height: 14),
-            Expanded(
+            Flexible(
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator(color: Color(0xFF10B981)))
                   : SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildModeSelector(),
+                          _buildModeSelector(isCompact),
                           const SizedBox(height: 14),
                           _buildRoutingSection(isDark, borderColor),
                           const SizedBox(height: 14),
@@ -207,19 +215,28 @@ class _CreateStockTransferDialogState extends State<CreateStockTransferDialog> {
                     ),
             ),
             const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-                const SizedBox(width: 12),
-                ElevatedButton(
-                  onPressed: _isSaving ? null : _submit,
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF10B981), foregroundColor: Colors.white),
-                  child: _isSaving
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Text('Create Transfer (Draft)'),
-                ),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+                  ElevatedButton(
+                    onPressed: _isSaving ? null : _submit,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF10B981),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    ),
+                    child: _isSaving
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : const Text('Create Transfer (Draft)'),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -227,7 +244,17 @@ class _CreateStockTransferDialogState extends State<CreateStockTransferDialog> {
     );
   }
 
-  Widget _buildModeSelector() {
+  Widget _buildModeSelector(bool isCompact) {
+    if (isCompact) {
+      return Column(
+        children: [
+          _modeCard(StockTransferType.interBranch, 'Inter-Branch Transfer', 'Commissary ➔ Outlet Branch (Stock & Cost Blended)', Icons.storefront_outlined, isExpandedCard: false),
+          const SizedBox(height: 8),
+          _modeCard(StockTransferType.interStation, 'Inter-Station Transfer', 'Chiller ➔ Prep / Kitchen Station (Internal Movement)', Icons.kitchen_outlined, isExpandedCard: false),
+        ],
+      );
+    }
+
     return Row(
       children: [
         _modeCard(StockTransferType.interBranch, 'Inter-Branch Transfer', 'Commissary ➔ Outlet Branch (Stock & Cost Blended)', Icons.storefront_outlined),
@@ -237,95 +264,116 @@ class _CreateStockTransferDialogState extends State<CreateStockTransferDialog> {
     );
   }
 
-  Widget _modeCard(StockTransferType type, String title, String subtitle, IconData icon) {
+  Widget _modeCard(
+    StockTransferType type,
+    String title,
+    String subtitle,
+    IconData icon, {
+    bool isExpandedCard = true,
+  }) {
     final sel = _transferType == type;
-    return Expanded(
-      child: InkWell(
-        onTap: () => setState(() => _transferType = type),
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: sel ? const Color(0xFF10B981).withValues(alpha: 0.1) : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: sel ? const Color(0xFF10B981) : Colors.grey.shade400, width: sel ? 1.5 : 1),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, color: sel ? const Color(0xFF10B981) : Colors.grey, size: 22),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: sel ? const Color(0xFF10B981) : null)),
-                    Text(subtitle, style: const TextStyle(fontSize: 10.5, color: Colors.grey)),
-                  ],
-                ),
+    final card = InkWell(
+      onTap: () => setState(() => _transferType = type),
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: sel ? const Color(0xFF10B981).withValues(alpha: 0.1) : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: sel ? const Color(0xFF10B981) : Colors.grey.shade400, width: sel ? 1.5 : 1),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: sel ? const Color(0xFF10B981) : Colors.grey, size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: sel ? const Color(0xFF10B981) : null)),
+                  Text(subtitle, style: const TextStyle(fontSize: 10.5, color: Colors.grey)),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
+    return isExpandedCard ? Expanded(child: card) : card;
   }
 
   Widget _buildRoutingSection(bool isDark, Color borderColor) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(10), border: Border.all(color: borderColor)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Routing & Stations', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-          const SizedBox(height: 10),
-          if (_transferType == StockTransferType.interBranch) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    key: ValueKey('from_branch_${_shops.length}_$_fromOutletId'),
-                    initialValue: _shops.any((s) => s.id == _fromOutletId) ? _fromOutletId : null,
-                    decoration: const InputDecoration(labelText: 'From Branch *'),
-                    isExpanded: true,
-                    items: _shops
-                        .map((s) => DropdownMenuItem(
-                              value: s.id,
-                              child: Text(s.name, overflow: TextOverflow.ellipsis),
-                            ))
-                        .toList(),
-                    onChanged: (val) => setState(() => _fromOutletId = val),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    key: ValueKey('to_branch_${_shops.length}_$_toOutletId'),
-                    initialValue: _shops.any((s) => s.id == _toOutletId) ? _toOutletId : null,
-                    decoration: const InputDecoration(labelText: 'To Branch *'),
-                    isExpanded: true,
-                    items: _shops
-                        .map((s) => DropdownMenuItem(
-                              value: s.id,
-                              child: Text(s.name, overflow: TextOverflow.ellipsis),
-                            ))
-                        .toList(),
-                    onChanged: (val) => setState(() => _toOutletId = val),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-          ],
-          Row(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isSmall = constraints.maxWidth < 400;
+        final fromBranch = DropdownButtonFormField<String>(
+          key: ValueKey('from_branch_${_shops.length}_$_fromOutletId'),
+          initialValue: _shops.any((s) => s.id == _fromOutletId) ? _fromOutletId : null,
+          decoration: const InputDecoration(labelText: 'From Branch *'),
+          isExpanded: true,
+          items: _shops
+              .map((s) => DropdownMenuItem(
+                    value: s.id,
+                    child: Text(s.name, overflow: TextOverflow.ellipsis),
+                  ))
+              .toList(),
+          onChanged: (val) => setState(() => _fromOutletId = val),
+        );
+        final toBranch = DropdownButtonFormField<String>(
+          key: ValueKey('to_branch_${_shops.length}_$_toOutletId'),
+          initialValue: _shops.any((s) => s.id == _toOutletId) ? _toOutletId : null,
+          decoration: const InputDecoration(labelText: 'To Branch *'),
+          isExpanded: true,
+          items: _shops
+              .map((s) => DropdownMenuItem(
+                    value: s.id,
+                    child: Text(s.name, overflow: TextOverflow.ellipsis),
+                  ))
+              .toList(),
+          onChanged: (val) => setState(() => _toOutletId = val),
+        );
+        final fromStation = TextField(controller: _fromStationCtrl, decoration: const InputDecoration(labelText: 'From Storage / Station'));
+        final toStation = TextField(controller: _toStationCtrl, decoration: const InputDecoration(labelText: 'To Kitchen Station'));
+
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(10), border: Border.all(color: borderColor)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: TextField(controller: _fromStationCtrl, decoration: const InputDecoration(labelText: 'From Storage / Station'))),
-              const SizedBox(width: 12),
-              Expanded(child: TextField(controller: _toStationCtrl, decoration: const InputDecoration(labelText: 'To Kitchen Station'))),
+              const Text('Routing & Stations', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+              const SizedBox(height: 10),
+              if (_transferType == StockTransferType.interBranch) ...[
+                if (isSmall) ...[
+                  fromBranch,
+                  const SizedBox(height: 10),
+                  toBranch,
+                ] else
+                  Row(
+                    children: [
+                      Expanded(child: fromBranch),
+                      const SizedBox(width: 12),
+                      Expanded(child: toBranch),
+                    ],
+                  ),
+                const SizedBox(height: 10),
+              ],
+              if (isSmall) ...[
+                fromStation,
+                const SizedBox(height: 10),
+                toStation,
+              ] else
+                Row(
+                  children: [
+                    Expanded(child: fromStation),
+                    const SizedBox(width: 12),
+                    Expanded(child: toStation),
+                  ],
+                ),
             ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 

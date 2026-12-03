@@ -139,13 +139,15 @@ class _AddIngredientDialogState extends State<AddIngredientDialog> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isEditing = widget.initialIngredient != null;
+    final isCompactScreen = MediaQuery.sizeOf(context).width < 520;
 
     return Dialog(
+      insetPadding: EdgeInsets.symmetric(horizontal: isCompactScreen ? 14 : 24, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
         width: 650,
-        constraints: BoxConstraints(maxWidth: 650, maxHeight: MediaQuery.of(context).size.height * 0.85),
-        padding: const EdgeInsets.all(24),
+        constraints: BoxConstraints(maxWidth: 650, maxHeight: MediaQuery.of(context).size.height * 0.86),
+        padding: EdgeInsets.all(isCompactScreen ? 16 : 24),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1E293B) : Colors.white,
           borderRadius: BorderRadius.circular(16),
@@ -157,16 +159,17 @@ class _AddIngredientDialogState extends State<AddIngredientDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
                     child: Text(
                       isEditing ? 'Edit Ingredient' : 'Add New Ingredient',
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: isCompactScreen ? 16.5 : 18,
                         fontWeight: FontWeight.bold,
                         color: isDark ? Colors.white : const Color(0xFF0F172A),
                       ),
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -178,10 +181,15 @@ class _AddIngredientDialogState extends State<AddIngredientDialog> {
                           context: context,
                           builder: (_) => const IngredientFormGuideDialog(),
                         ),
-                        icon: const Icon(Icons.help_outline_rounded, size: 16, color: Color(0xFF10B981)),
-                        label: const Text(
-                          'Field Guide',
-                          style: TextStyle(
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.symmetric(horizontal: isCompactScreen ? 6 : 10, vertical: 4),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        icon: const Icon(Icons.help_outline_rounded, size: 15, color: Color(0xFF10B981)),
+                        label: Text(
+                          isCompactScreen ? 'Guide' : 'Field Guide',
+                          style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF10B981),
@@ -190,6 +198,8 @@ class _AddIngredientDialogState extends State<AddIngredientDialog> {
                       ),
                       const SizedBox(width: 4),
                       IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                         onPressed: () => Navigator.of(context).pop(),
                         icon: const Icon(Icons.close, size: 20),
                       ),
@@ -276,72 +286,56 @@ class _AddIngredientDialogState extends State<AddIngredientDialog> {
                       const SizedBox(height: 12),
 
                       // Dual-UOM helper banner
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.2)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.info_outline, size: 16, color: Color(0xFF10B981)),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Dual-UOM: Purchased in bulk ($_purchaseUom), used in recipes ($_recipeUom). 1 $_purchaseUom = ${_conversionController.text.isEmpty ? "1000" : _conversionController.text} $_recipeUom.',
-                                style: const TextStyle(fontSize: 11.5, color: Color(0xFF10B981), fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                            InkWell(
-                              onTap: () => showDialog(context: context, builder: (_) => const IngredientFormGuideDialog()),
-                              child: const Text('View Guide →', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF10B981), decoration: TextDecoration.underline)),
-                            ),
-                          ],
+                      IngredientDualUomBanner(
+                        purchaseUom: _purchaseUom,
+                        recipeUom: _recipeUom,
+                        conversionText: _conversionController.text,
+                        isCompactScreen: isCompactScreen,
+                        onViewGuide: () => showDialog(
+                          context: context,
+                          builder: (_) => const IngredientFormGuideDialog(),
                         ),
                       ),
                       const SizedBox(height: 12),
 
-                      Row(
-                        children: [
-                          Expanded(
-                            child: IngredientUomDropdown(
-                              label: 'Purchase Unit (Supplier)',
-                              value: _purchaseUom,
-                              onChanged: (v) => setState(() => _purchaseUom = v!),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: IngredientUomDropdown(
-                              label: 'Recipe Unit (Kitchen BOM)',
-                              value: _recipeUom,
-                              onChanged: (v) => setState(() => _recipeUom = v!),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _buildTextField(
-                              controller: _conversionController,
-                              label: 'Conversion (1 Pur = X Rec)',
-                              hint: 'e.g. 1000',
-                              keyboardType: TextInputType.number,
-                              onChanged: (_) => setState(() {}),
-                            ),
-                          ),
-                        ],
+                      IngredientUomFieldsRow(
+                        purchaseUom: _purchaseUom,
+                        recipeUom: _recipeUom,
+                        conversionController: _conversionController,
+                        onPurchaseChanged: (v) => setState(() => _purchaseUom = v!),
+                        onRecipeChanged: (v) => setState(() => _recipeUom = v!),
+                        onConversionChanged: () => setState(() {}),
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(child: _buildTextField(controller: _currentStockController, label: 'Current Stock ($_recipeUom)', hint: '0', keyboardType: TextInputType.number)),
-                          const SizedBox(width: 12),
-                          Expanded(child: _buildTextField(controller: _minParController, label: 'Min Par Alert ($_recipeUom)', hint: '5000', keyboardType: TextInputType.number)),
-                          const SizedBox(width: 12),
-                          Expanded(child: _buildTextField(controller: _idealParController, label: 'Ideal Par / Max Cap', hint: '20000', keyboardType: TextInputType.number)),
-                          const SizedBox(width: 12),
-                          Expanded(child: _buildTextField(controller: _costController, label: 'Cost / $_purchaseUom (₹)', hint: '280', keyboardType: TextInputType.number, onChanged: (_) => setState(() {}))),
-                        ],
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final isNarrow = constraints.maxWidth < 460;
+                          final currentStock = _buildTextField(controller: _currentStockController, label: 'Current Stock ($_recipeUom)', hint: '0', keyboardType: TextInputType.number);
+                          final minPar = _buildTextField(controller: _minParController, label: 'Min Par Alert ($_recipeUom)', hint: '5000', keyboardType: TextInputType.number);
+                          final idealPar = _buildTextField(controller: _idealParController, label: 'Ideal Par / Max Cap', hint: '20000', keyboardType: TextInputType.number);
+                          final costField = _buildTextField(controller: _costController, label: 'Cost / $_purchaseUom (₹)', hint: '280', keyboardType: TextInputType.number, onChanged: (_) => setState(() {}));
+
+                          if (isNarrow) {
+                            return Column(
+                              children: [
+                                Row(children: [Expanded(child: currentStock), const SizedBox(width: 10), Expanded(child: minPar)]),
+                                const SizedBox(height: 10),
+                                Row(children: [Expanded(child: idealPar), const SizedBox(width: 10), Expanded(child: costField)]),
+                              ],
+                            );
+                          }
+                          return Row(
+                            children: [
+                              Expanded(child: currentStock),
+                              const SizedBox(width: 12),
+                              Expanded(child: minPar),
+                              const SizedBox(width: 12),
+                              Expanded(child: idealPar),
+                              const SizedBox(width: 12),
+                              Expanded(child: costField),
+                            ],
+                          );
+                        },
                       ),
                       IngredientLiveHisabBanner(
                         purchaseUom: _purchaseUom,
@@ -350,53 +344,70 @@ class _AddIngredientDialogState extends State<AddIngredientDialog> {
                         costText: _costController.text,
                       ),
                       const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildTextField(
-                              controller: _storageController,
-                              label: 'Storage Location',
-                              hint: 'Shelf A / Deep Freezer',
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final isNarrow = constraints.maxWidth < 460;
+                          final storageField = _buildTextField(
+                            controller: _storageController,
+                            label: 'Storage Location',
+                            hint: 'Shelf A / Deep Freezer',
+                          );
+                          final perishableTile = Material(
+                            color: Colors.transparent,
+                            child: SwitchListTile(
+                              title: const Text('Perishable item', style: TextStyle(fontSize: 13)),
+                              subtitle: const Text('Track shelf life & expiry', style: TextStyle(fontSize: 11)),
+                              value: _isPerishable,
+                              activeThumbColor: const Color(0xFF10B981),
+                              contentPadding: EdgeInsets.zero,
+                              onChanged: (v) => setState(() => _isPerishable = v),
                             ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Material(
-                              color: Colors.transparent,
-                              child: SwitchListTile(
-                                title: const Text('Perishable item', style: TextStyle(fontSize: 13)),
-                                subtitle: const Text('Track shelf life & expiry', style: TextStyle(fontSize: 11)),
-                                value: _isPerishable,
-                                activeThumbColor: const Color(0xFF10B981),
-                                contentPadding: EdgeInsets.zero,
-                                onChanged: (v) => setState(() => _isPerishable = v),
-                              ),
-                            ),
-                          ),
-                        ],
+                          );
+                          if (isNarrow) {
+                            return Column(
+                              children: [
+                                storageField,
+                                const SizedBox(height: 6),
+                                perishableTile,
+                              ],
+                            );
+                          }
+                          return Row(
+                            children: [
+                              Expanded(child: storageField),
+                              const SizedBox(width: 16),
+                              Expanded(child: perishableTile),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-                  const SizedBox(width: 12),
-                  ElevatedButton(
-                    onPressed: _isSaving ? null : _saveIngredient,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF10B981),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+                    ElevatedButton(
+                      onPressed: _isSaving ? null : _saveIngredient,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF10B981),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      ),
+                      child: _isSaving
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          : Text(widget.initialIngredient == null ? 'Save Ingredient' : 'Update Ingredient'),
                     ),
-                    child: _isSaving
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : Text(widget.initialIngredient == null ? 'Save Ingredient' : 'Update Ingredient'),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

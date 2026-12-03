@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/responsive.dart';
 
 class ModuleCardData {
   final String indexText;
@@ -51,16 +52,17 @@ class _RestaurantModuleCardState extends State<RestaurantModuleCard> {
       builder: (context, constraints) {
         final cardWidth = constraints.maxWidth;
         final cardHeight = constraints.maxHeight;
+        final isBounded = constraints.hasBoundedHeight;
         final isMobile = cardWidth < 210 || (cardHeight.isFinite && cardHeight < 170);
         final isCompact = isMobile || cardWidth < 280 || (cardHeight.isFinite && cardHeight < 245);
 
-        final double horizontalPadding = isMobile ? 12.0 : (isCompact ? 14.0 : 16.0);
-        final double topPadding = isMobile ? 10.0 : (isCompact ? 12.0 : 14.0);
-        final double bottomPadding = isMobile ? 8.0 : (isCompact ? 10.0 : 12.0);
-        final double iconBoxSize = isMobile ? 32.0 : (isCompact ? 36.0 : 40.0);
-        final double iconSize = isMobile ? 18.0 : (isCompact ? 20.0 : 22.0);
-        final double titleFontSize = isMobile ? 13.0 : (isCompact ? 14.0 : 15.5);
-        final double descFontSize = isMobile ? 10.5 : (isCompact ? 11.0 : 11.5);
+        final double horizontalPadding = isMobile ? Responsive.spacing(context, 11.0) : (isCompact ? 14.0 : 16.0);
+        final double topPadding = isMobile ? Responsive.spacing(context, 10.0) : (isCompact ? 12.0 : 14.0);
+        final double bottomPadding = isMobile ? Responsive.spacing(context, 9.0) : (isCompact ? 10.0 : 12.0);
+        final double iconBoxSize = isMobile ? 30.0 : (isCompact ? 36.0 : 40.0);
+        final double iconSize = isMobile ? 17.0 : (isCompact ? 20.0 : 22.0);
+        final double titleFontSize = isMobile ? Responsive.fontSize(context, 12.5) : (isCompact ? 14.0 : 15.5);
+        final double descFontSize = isMobile ? Responsive.fontSize(context, 10.5) : (isCompact ? 11.0 : 11.5);
         final double cardRadius = isMobile ? 14.0 : (isCompact ? 16.0 : 18.0);
 
         return MouseRegion(
@@ -121,6 +123,7 @@ class _RestaurantModuleCardState extends State<RestaurantModuleCard> {
                         bottom: bottomPadding,
                       ),
                       child: Column(
+                        mainAxisSize: isBounded ? MainAxisSize.max : MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Icon Badge
@@ -142,37 +145,55 @@ class _RestaurantModuleCardState extends State<RestaurantModuleCard> {
                           SizedBox(height: isMobile ? 6 : (isCompact ? 8 : 12)),
 
                           // Title
-                          Text(
-                            widget.data.title,
-                            maxLines: isMobile ? 1 : 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: titleFontSize,
-                              fontWeight: FontWeight.w800,
-                              color: titleColor,
-                              height: 1.15,
-                              letterSpacing: -0.2,
-                            ),
-                          ),
-                          SizedBox(height: isMobile ? 2 : (isCompact ? 2 : 4)),
-
-                          // Description (Flexible so it never overflows)
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.topLeft,
-                              child: Text(
-                                widget.data.description,
-                                maxLines: isMobile ? 1 : (isCompact ? 2 : 2),
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: descFontSize,
-                                  height: 1.25,
-                                  fontWeight: FontWeight.w500,
-                                  color: descColor,
-                                ),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              widget.data.title,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: titleFontSize,
+                                fontWeight: FontWeight.w800,
+                                color: titleColor,
+                                height: 1.15,
+                                letterSpacing: -0.2,
                               ),
                             ),
                           ),
+                          SizedBox(height: isMobile ? 3 : (isCompact ? 2 : 4)),
+
+                          // Description (adapts naturally when height is unconstrained)
+                          if (isBounded)
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.topLeft,
+                                child: Text(
+                                  widget.data.description,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: descFontSize,
+                                    height: 1.25,
+                                    fontWeight: FontWeight.w500,
+                                    color: descColor,
+                                  ),
+                                ),
+                              ),
+                            )
+                          else ...[
+                            Text(
+                              widget.data.description,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: descFontSize,
+                                height: 1.25,
+                                fontWeight: FontWeight.w500,
+                                color: descColor,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
 
                           // Bottom Right "Open ->" Pill Button (pinned to bottom right corner)
                           Align(

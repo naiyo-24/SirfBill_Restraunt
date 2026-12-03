@@ -30,71 +30,97 @@ class BillPreviewPanel extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              runSpacing: 16,
-              spacing: 16,
-              children: [
-                Text(
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final titleWidget = Text(
                   'Live Preview',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: isDark ? Colors.white : const Color(0xFF1E293B),
                   ),
-                ),
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 16,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                );
+
+                final formatBadge = Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.receipt_long_rounded, size: 15, color: Color(0xFF10B981)),
+                      SizedBox(width: 6),
+                      Text(
+                        'Thermal (80mm)',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF10B981),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+
+                final generateBtn = ElevatedButton.icon(
+                  onPressed: isGenerating ? null : onGeneratePreview,
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: const Text('Generate Preview', style: TextStyle(fontWeight: FontWeight.w600)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF3B82F6),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    elevation: 0,
+                  ),
+                );
+
+                if (constraints.maxWidth >= 460) {
+                  return Row(
+                    children: [
+                      Expanded(child: titleWidget),
+                      formatBadge,
+                      const SizedBox(width: 12),
+                      generateBtn,
+                    ],
+                  );
+                }
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.3)),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.receipt_long_rounded, size: 15, color: Color(0xFF10B981)),
-                          SizedBox(width: 6),
-                          Text(
-                            'Thermal (80mm)',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF10B981),
-                            ),
-                          ),
-                        ],
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(child: titleWidget),
+                        const SizedBox(width: 8),
+                        formatBadge,
+                      ],
                     ),
-                    ElevatedButton.icon(
-                      onPressed: isGenerating ? null : onGeneratePreview,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Generate Preview'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF3B82F6),
-                        foregroundColor: Colors.white,
-                      ),
-                    ),
+                    const SizedBox(height: 12),
+                    generateBtn,
                   ],
-                ),
-              ],
+                );
+              },
             ),
             const SizedBox(height: 16),
             Expanded(
               child: previewBytes == null
                   ? const Center(
-                      child: Text(
-                        'Click "Generate Preview" to see the bill format',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 16,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          'Click "Generate Preview" to see the bill format',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontSize: 14,
+                          ),
                         ),
                       ),
                     )

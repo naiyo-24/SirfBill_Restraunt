@@ -3,10 +3,12 @@ import '../../../../providers/restaurant_pos_provider.dart';
 
 class DiscountDialog extends StatefulWidget {
   final RestaurantPosNotifier notifier;
+  final double currentDiscountPercent;
 
   const DiscountDialog({
     super.key,
     required this.notifier,
+    this.currentDiscountPercent = 0.0,
   });
 
   @override
@@ -14,33 +16,67 @@ class DiscountDialog extends StatefulWidget {
 }
 
 class _DiscountDialogState extends State<DiscountDialog> {
-  double _discountPercent = 10.0;
+  static const List<double> _presets = [0.0, 5.0, 10.0, 15.0, 20.0];
+  late double _discountPercent;
+
+  @override
+  void initState() {
+    super.initState();
+    _discountPercent = _presets.contains(widget.currentDiscountPercent)
+        ? widget.currentDiscountPercent
+        : (widget.currentDiscountPercent > 0 ? 10.0 : 10.0);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final hasActiveDiscount = widget.currentDiscountPercent > 0;
+
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Text('Add Discount', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-      content: Row(
+      title: Text(
+        hasActiveDiscount ? 'Update or Remove Discount' : 'Add Discount',
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Discount: '),
-          DropdownButton<double>(
-            value: _discountPercent,
-            items: const [
-              DropdownMenuItem(value: 5.0, child: Text('5%')),
-              DropdownMenuItem(value: 10.0, child: Text('10%')),
-              DropdownMenuItem(value: 15.0, child: Text('15%')),
-              DropdownMenuItem(value: 20.0, child: Text('20%')),
+          Row(
+            children: [
+              const Text('Discount: '),
+              DropdownButton<double>(
+                value: _discountPercent,
+                items: _presets
+                    .map(
+                      (p) => DropdownMenuItem(
+                        value: p,
+                        child: Text(p == 0.0 ? '0% (No Discount)' : '${p.toStringAsFixed(0)}%'),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) {
+                    setState(() => _discountPercent = v);
+                  }
+                },
+              ),
             ],
-            onChanged: (v) {
-              if (v != null) {
-                setState(() => _discountPercent = v);
-              }
-            },
           ),
         ],
       ),
       actions: [
+        if (hasActiveDiscount)
+          TextButton.icon(
+            onPressed: () {
+              widget.notifier.setDiscount(0.0);
+              Navigator.pop(context);
+            },
+            icon: const Icon(Icons.delete_outline_rounded, size: 16, color: Color(0xFFEF4444)),
+            label: const Text(
+              'Remove Discount',
+              style: TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.w700),
+            ),
+          ),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel'),
@@ -51,10 +87,10 @@ class _DiscountDialogState extends State<DiscountDialog> {
             Navigator.pop(context);
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF10B981),
+            backgroundColor: _discountPercent == 0.0 ? const Color(0xFFEF4444) : const Color(0xFF10B981),
             foregroundColor: Colors.white,
           ),
-          child: const Text('Apply'),
+          child: Text(_discountPercent == 0.0 ? 'Clear' : 'Apply'),
         ),
       ],
     );

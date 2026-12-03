@@ -337,8 +337,8 @@ class InventoryProfilePill extends StatelessWidget {
         ),
       ],
       child: Container(
-        height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        height: isDesktop ? 44 : 38,
+        padding: EdgeInsets.symmetric(horizontal: isDesktop ? 10 : 5),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(10),
@@ -348,8 +348,8 @@ class InventoryProfilePill extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 32,
-              height: 32,
+              width: isDesktop ? 32 : 28,
+              height: isDesktop ? 32 : 28,
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   colors: [Color(0xFF3B82F6), Color(0xFF1D4ED8)],

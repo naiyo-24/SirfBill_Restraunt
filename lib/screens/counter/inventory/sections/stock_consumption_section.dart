@@ -94,9 +94,10 @@ class _StockConsumptionSectionState extends State<StockConsumptionSection> {
       return matchQuery && matchReason;
     }).toList();
 
-    return Column(
-      children: [
-        InventoryHeader(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompactViewport = constraints.maxWidth < 650 || constraints.maxHeight < 680;
+        final header = InventoryHeader(
           title: 'Stock Consumption Engine',
           subtitle: 'Automatic ingredient deduction stream triggered when POS orders are KOT dispatched or settled',
           searchController: _searchController,
@@ -107,17 +108,49 @@ class _StockConsumptionSectionState extends State<StockConsumptionSection> {
           searchHint: 'Search order ID, dish, or commodity...',
           onRefresh: _loadStream,
           trailing: _buildEngineStatusBadge(),
-        ),
-        _buildMetricSummaryBanner(isDark),
-        _buildFilterAndToggleBar(isDark),
-        Expanded(
-          child: _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : (_isDetailedLedgerView
-                  ? (filteredLedger.isEmpty ? _buildEmptyState(isDark) : _buildLedgerStreamList(filteredLedger, isDark))
-                  : (filteredEvents.isEmpty ? _buildEmptyState(isDark) : _buildEventsList(filteredEvents, isDark))),
-        ),
-      ],
+        );
+        final summaryBanner = _buildMetricSummaryBanner(isDark);
+        final filterBar = _buildFilterAndToggleBar(isDark);
+
+        Widget buildContent({required bool shrinkWrap}) {
+          if (_isLoading) {
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 40),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          if (_isDetailedLedgerView) {
+            return filteredLedger.isEmpty
+                ? _buildEmptyState(isDark)
+                : _buildLedgerStreamList(filteredLedger, isDark, shrinkWrap: shrinkWrap);
+          }
+          return filteredEvents.isEmpty
+              ? _buildEmptyState(isDark)
+              : _buildEventsList(filteredEvents, isDark, shrinkWrap: shrinkWrap);
+        }
+
+        if (isCompactViewport) {
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                header,
+                summaryBanner,
+                filterBar,
+                buildContent(shrinkWrap: true),
+              ],
+            ),
+          );
+        }
+
+        return Column(
+          children: [
+            header,
+            summaryBanner,
+            filterBar,
+            Expanded(child: buildContent(shrinkWrap: false)),
+          ],
+        );
+      },
     );
   }
 
@@ -144,6 +177,7 @@ class _StockConsumptionSectionState extends State<StockConsumptionSection> {
   }
 
   Widget _buildMetricSummaryBanner(bool isDark) {
+    final totalRecordsLabel = '${_safeData.totalRecords} deductions';
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -152,67 +186,94 @@ class _StockConsumptionSectionState extends State<StockConsumptionSection> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _buildSummaryCell('Consumed Stock', '₹${_safeData.totalConsumptionInr.toStringAsFixed(2)}', const Color(0xFF10B981), isDark),
-            _buildDivider(isDark),
-            _buildSummaryCell('Returned to Shelf', '₹${_safeData.totalReversalsInr.toStringAsFixed(2)}', const Color(0xFF3B82F6), isDark),
-            _buildDivider(isDark),
-            _buildSummaryCell('Prep Wastage', '₹${_safeData.totalWastageInr.toStringAsFixed(2)}', const Color(0xFFEF4444), isDark),
-            _buildDivider(isDark),
-            _buildSummaryCell('Ledger Mutations', '${_safeData.totalRecords} deductions', isDark ? Colors.white : const Color(0xFF0F172A), isDark),
-          ],
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 560) {
+            return Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: _buildSummaryCell('Consumed Stock', '₹${_safeData.totalConsumptionInr.toStringAsFixed(2)}', const Color(0xFF10B981), isDark)),
+                    _buildDivider(isDark),
+                    Expanded(child: _buildSummaryCell('Returned to Shelf', '₹${_safeData.totalReversalsInr.toStringAsFixed(2)}', const Color(0xFF3B82F6), isDark)),
+                  ],
+                ),
+                Divider(height: 18, color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+                Row(
+                  children: [
+                    Expanded(child: _buildSummaryCell('Prep Wastage', '₹${_safeData.totalWastageInr.toStringAsFixed(2)}', const Color(0xFFEF4444), isDark)),
+                    _buildDivider(isDark),
+                    Expanded(child: _buildSummaryCell('Ledger Mutations', totalRecordsLabel, isDark ? Colors.white : const Color(0xFF0F172A), isDark)),
+                  ],
+                ),
+              ],
+            );
+          }
+
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              Expanded(child: _buildSummaryCell('Consumed Stock', '₹${_safeData.totalConsumptionInr.toStringAsFixed(2)}', const Color(0xFF10B981), isDark)),
+              _buildDivider(isDark),
+              Expanded(child: _buildSummaryCell('Returned to Shelf', '₹${_safeData.totalReversalsInr.toStringAsFixed(2)}', const Color(0xFF3B82F6), isDark)),
+              _buildDivider(isDark),
+              Expanded(child: _buildSummaryCell('Prep Wastage', '₹${_safeData.totalWastageInr.toStringAsFixed(2)}', const Color(0xFFEF4444), isDark)),
+              _buildDivider(isDark),
+              Expanded(child: _buildSummaryCell('Ledger Mutations', totalRecordsLabel, isDark ? Colors.white : const Color(0xFF0F172A), isDark)),
+            ],
+          );
+        },
       ),
     );
   }
 
   Widget _buildDivider(bool isDark) {
-    return Container(height: 32, width: 1, margin: const EdgeInsets.symmetric(horizontal: 12), color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0));
+    return Container(height: 32, width: 1, margin: const EdgeInsets.symmetric(horizontal: 10), color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0));
   }
 
   Widget _buildSummaryCell(String label, String value, Color color, bool isDark) {
     return Column(
       children: [
-        Text(label, style: TextStyle(fontSize: 11, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B))),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 11, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+        ),
         const SizedBox(height: 3),
-        Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: color)),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: color)),
+        ),
       ],
     );
   }
 
   Widget _buildFilterAndToggleBar(bool isDark) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF0F172A) : Colors.white,
         border: Border(bottom: BorderSide(color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0))),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _buildFilterChip('All Events', null),
-                  const SizedBox(width: 6),
-                  _buildFilterChip('KOT Consumptions', 'ORDER_CONSUMPTION'),
-                  const SizedBox(width: 6),
-                  _buildFilterChip('Voids', 'REVERSAL'),
-                  const SizedBox(width: 6),
-                  _buildFilterChip('Wastage', 'WASTAGE'),
-                ],
-              ),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _buildFilterChip('All Events', null),
+                _buildFilterChip('KOT Consumptions', 'ORDER_CONSUMPTION'),
+                _buildFilterChip('Voids', 'REVERSAL'),
+                _buildFilterChip('Wastage', 'WASTAGE'),
+              ],
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -258,26 +319,26 @@ class _StockConsumptionSectionState extends State<StockConsumptionSection> {
 
   Widget _buildEmptyState(bool isDark) {
     return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: const Color(0xFF10B981).withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.soup_kitchen_outlined, size: 48, color: Color(0xFF10B981)),
+              child: const Icon(Icons.soup_kitchen_outlined, size: 40, color: Color(0xFF10B981)),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             const Text(
               'No recipe consumptions recorded yet',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Text(
@@ -292,11 +353,13 @@ class _StockConsumptionSectionState extends State<StockConsumptionSection> {
     );
   }
 
-  Widget _buildEventsList(List<StockConsumptionGroup> events, bool isDark) {
+  Widget _buildEventsList(List<StockConsumptionGroup> events, bool isDark, {bool shrinkWrap = false}) {
     final dateFormat = DateFormat('dd MMM yyyy, hh:mm a');
 
     return ListView.builder(
-      padding: const EdgeInsets.all(24),
+      shrinkWrap: shrinkWrap,
+      physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
+      padding: EdgeInsets.all(shrinkWrap ? 14 : 24),
       itemCount: events.length,
       itemBuilder: (context, index) {
         final c = events[index];
@@ -397,11 +460,13 @@ class _StockConsumptionSectionState extends State<StockConsumptionSection> {
     );
   }
 
-  Widget _buildLedgerStreamList(List<StockConsumptionItem> items, bool isDark) {
+  Widget _buildLedgerStreamList(List<StockConsumptionItem> items, bool isDark, {bool shrinkWrap = false}) {
     final dateFormat = DateFormat('dd MMM, hh:mm a');
 
     return ListView.builder(
-      padding: const EdgeInsets.all(24),
+      shrinkWrap: shrinkWrap,
+      physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
+      padding: EdgeInsets.all(shrinkWrap ? 14 : 24),
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];

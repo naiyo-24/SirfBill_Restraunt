@@ -163,14 +163,16 @@ class _LogWastageDialogState extends State<LogWastageDialog> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isCompact = MediaQuery.sizeOf(context).width < 520;
 
     return Dialog(
+      insetPadding: EdgeInsets.symmetric(horizontal: isCompact ? 14 : 40, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
       child: Container(
         width: 720,
         constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.88),
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(isCompact ? 16 : 24),
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : Column(
@@ -211,7 +213,8 @@ class _LogWastageDialogState extends State<LogWastageDialog> with SingleTickerPr
             children: [
               Text(
                 'Record Kitchen Food Loss',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: isDark ? Colors.white : const Color(0xFF0F172A)),
+                style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: isDark ? Colors.white : const Color(0xFF0F172A)),
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 2),
@@ -224,7 +227,12 @@ class _LogWastageDialogState extends State<LogWastageDialog> with SingleTickerPr
             ],
           ),
         ),
-        IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close, size: 20)),
+        IconButton(
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.close, size: 20),
+        ),
       ],
     );
   }
@@ -242,9 +250,16 @@ class _LogWastageDialogState extends State<LogWastageDialog> with SingleTickerPr
         unselectedLabelColor: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
+        labelPadding: const EdgeInsets.symmetric(horizontal: 6),
         tabs: const [
-          Tab(icon: Icon(Icons.inventory_2_outlined, size: 16), text: 'Raw Materials'),
-          Tab(icon: Icon(Icons.restaurant_outlined, size: 16), text: 'Cooked Dishes'),
+          Tab(
+            icon: Icon(Icons.inventory_2_outlined, size: 16),
+            child: FittedBox(fit: BoxFit.scaleDown, child: Text('Raw Materials', maxLines: 1)),
+          ),
+          Tab(
+            icon: Icon(Icons.restaurant_outlined, size: 16),
+            child: FittedBox(fit: BoxFit.scaleDown, child: Text('Cooked Dishes', maxLines: 1)),
+          ),
         ],
       ),
     );
@@ -282,8 +297,18 @@ class _LogWastageDialogState extends State<LogWastageDialog> with SingleTickerPr
           const SizedBox(height: 14),
           DropdownButtonFormField<Ingredient>(
             initialValue: _selectedIngredient,
+            isExpanded: true,
             decoration: const InputDecoration(labelText: 'Raw Material / Commodity *', border: OutlineInputBorder(), isDense: true),
-            items: _ingredients.map((i) => DropdownMenuItem(value: i, child: Text('${i.name} (${i.currentStock.toStringAsFixed(1)} ${i.recipeUom} on hand)'))).toList(),
+            items: _ingredients
+                .map((i) => DropdownMenuItem(
+                      value: i,
+                      child: Text(
+                        '${i.name} (${i.currentStock.toStringAsFixed(1)} ${i.recipeUom} on hand)',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ))
+                .toList(),
             onChanged: (val) {
               setState(() {
                 _selectedIngredient = val;
@@ -310,6 +335,7 @@ class _LogWastageDialogState extends State<LogWastageDialog> with SingleTickerPr
                 flex: 2,
                 child: DropdownButtonFormField<String>(
                   initialValue: rawUnits.contains(_rawUnit) ? _rawUnit : 'KG',
+                  isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Unit *', border: OutlineInputBorder(), isDense: true),
                   items: rawUnits.map((u) => DropdownMenuItem(value: u, child: Text(u))).toList(),
                   onChanged: (val) => setState(() => _rawUnit = val ?? 'KG'),
@@ -388,8 +414,14 @@ class _LogWastageDialogState extends State<LogWastageDialog> with SingleTickerPr
           const SizedBox(height: 14),
           DropdownButtonFormField<PosMenuItem>(
             initialValue: _selectedDish,
+            isExpanded: true,
             decoration: const InputDecoration(labelText: 'Menu Dish / Prepared Recipe *', border: OutlineInputBorder(), isDense: true),
-            items: _dishes.map((d) => DropdownMenuItem(value: d, child: Text('${d.name} (₹${d.price.toStringAsFixed(0)})'))).toList(),
+            items: _dishes
+                .map((d) => DropdownMenuItem(
+                      value: d,
+                      child: Text('${d.name} (₹${d.price.toStringAsFixed(0)})', maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ))
+                .toList(),
             onChanged: (val) => setState(() => _selectedDish = val),
             validator: (v) => v == null ? 'Select menu dish' : null,
           ),

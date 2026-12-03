@@ -184,36 +184,39 @@ class KitchenStatusFilterBar extends StatelessWidget {
               borderColor: borderColor,
             ),
             const SizedBox(height: 7),
-            Row(
-              children: [
-                KdsBadgeChip(
-                  label: 'Served',
-                  count: servedCount,
-                  isSelected: isServedSelected,
-                  activeColor: const Color(0xFF4F46E5),
-                  onTap: () => onSelectStatus(KotStatus.served),
-                  isDark: isDark,
-                  borderColor: borderColor,
-                  isMobile: true,
-                ),
-                const SizedBox(width: 6),
-                KdsBadgeChip(
-                  label: 'Delayed',
-                  count: delayedCount,
-                  icon: delayedCount > 0 ? Icons.warning_amber_rounded : Icons.alarm_rounded,
-                  isSelected: onlyDelayed,
-                  activeColor: const Color(0xFFDC2626),
-                  isAlert: true,
-                  onTap: onSelectDelayed,
-                  isDark: isDark,
-                  borderColor: borderColor,
-                  isMobile: true,
-                ),
-                const Spacer(),
-                _buildOrderTypeDropdown(context, isMobile: true),
-                const SizedBox(width: 6),
-                _buildDateDropdown(context, isMobile: true),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  KdsBadgeChip(
+                    label: 'Served',
+                    count: servedCount,
+                    isSelected: isServedSelected,
+                    activeColor: const Color(0xFF4F46E5),
+                    onTap: () => onSelectStatus(KotStatus.served),
+                    isDark: isDark,
+                    borderColor: borderColor,
+                    isMobile: true,
+                  ),
+                  KdsBadgeChip(
+                    label: 'Delayed',
+                    count: delayedCount,
+                    icon: delayedCount > 0 ? Icons.warning_amber_rounded : Icons.alarm_rounded,
+                    isSelected: onlyDelayed,
+                    activeColor: const Color(0xFFDC2626),
+                    isAlert: true,
+                    onTap: onSelectDelayed,
+                    isDark: isDark,
+                    borderColor: borderColor,
+                    isMobile: true,
+                  ),
+                  _buildOrderTypeDropdown(context, isMobile: true),
+                  _buildDateDropdown(context, isMobile: true),
+                ],
+              ),
             ),
           ],
         ),
@@ -604,9 +607,9 @@ class KdsBadgeChip extends StatelessWidget {
               ? [BoxShadow(color: activeColor.withValues(alpha: 0.35), blurRadius: 6, offset: const Offset(0, 2))]
               : (alertTriggered ? [BoxShadow(color: activeColor.withValues(alpha: 0.2), blurRadius: 4)] : null),
         ),
-        alignment: Alignment.center,
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             if (icon != null) ...[
               Icon(icon, size: isMobile ? 12 : 14, color: isSelected ? Colors.white : color),
@@ -694,9 +697,9 @@ class KdsDropdownFilter<T> extends StatelessWidget {
             color: isActive && accentColor != null ? accentColor!.withValues(alpha: 0.5) : borderColor,
           ),
         ),
-        alignment: Alignment.center,
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Icon(icon, size: isMobile ? 12 : 14, color: color),
             const SizedBox(width: 5),

@@ -203,7 +203,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 final isCompactHeight = screenHeight < 720;
 
                 return SingleChildScrollView(
-                  physics: isCompactHeight ? const ClampingScrollPhysics() : const NeverScrollableScrollPhysics(),
+                  physics: (isMobile || isCompactHeight || screenWidth < 700)
+                      ? const ClampingScrollPhysics()
+                      : const NeverScrollableScrollPhysics(),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minHeight: screenHeight),
                     child: Column(
@@ -251,24 +253,41 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     builder: (context, cardConstraints) {
                                       final width = cardConstraints.maxWidth;
 
-                                      int crossAxisCount;
-                                      double childAspectRatio;
+                                      if (width < 580) {
+                                        final singleColumn = width < 310;
+                                        const gap = 8.0;
+                                        final cardW = singleColumn ? width : (width - gap) / 2;
+                                        return Wrap(
+                                          spacing: gap,
+                                          runSpacing: gap,
+                                          children: _modules.map((module) {
+                                            return SizedBox(
+                                              width: cardW,
+                                              child: ConstrainedBox(
+                                                constraints: const BoxConstraints(minHeight: 142),
+                                                child: RestaurantModuleCard(
+                                                  data: module,
+                                                  onTap: () => _onModuleSelected(module, isDark),
+                                                  isDark: isDark,
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
+                                        );
+                                      }
+
+                                      final int crossAxisCount;
+                                      final double childAspectRatio;
 
                                       if (width >= 1050) {
                                         crossAxisCount = 6;
                                         final colWidth = (width - 60) / 6;
-                                        // Balanced target height (~220-230px) slightly taller for comfortable breathing room
                                         final targetHeight = isCompactHeight ? 200.0 : 225.0;
                                         childAspectRatio = colWidth / targetHeight;
-                                      } else if (width >= 580) {
+                                      } else {
                                         crossAxisCount = 3;
                                         final colWidth = (width - 24) / 3;
                                         final targetHeight = isCompactHeight ? 185.0 : 205.0;
-                                        childAspectRatio = colWidth / targetHeight;
-                                      } else {
-                                        crossAxisCount = 2;
-                                        final colWidth = (width - 8) / 2;
-                                        final targetHeight = isCompactHeight ? 155.0 : 170.0;
                                         childAspectRatio = colWidth / targetHeight;
                                       }
 
@@ -279,8 +298,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                         itemCount: _modules.length,
                                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                                           crossAxisCount: crossAxisCount,
-                                          crossAxisSpacing: isMobile ? 8 : 12,
-                                          mainAxisSpacing: isMobile ? 8 : 12,
+                                          crossAxisSpacing: 12,
+                                          mainAxisSpacing: 12,
                                           childAspectRatio: childAspectRatio,
                                         ),
                                         itemBuilder: (context, index) {

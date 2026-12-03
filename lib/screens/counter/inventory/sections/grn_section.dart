@@ -103,28 +103,32 @@ class _GrnSectionState extends State<GrnSection> {
 
   Widget _buildEmptyState() {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.inventory_rounded, size: 48, color: Colors.grey.shade400),
-          const SizedBox(height: 12),
-          const Text('No Goods Received Notes (GRN)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 6),
-          const Text(
-            'Inward supplier deliveries, physical bills & invoice taxes are recorded here',
-            style: TextStyle(fontSize: 12, color: Colors.grey),
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton.icon(
-            onPressed: () => _openRecordGRNDialog(context),
-            icon: const Icon(Icons.add, size: 16),
-            label: const Text('Record First GRN Receipt'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981),
-              foregroundColor: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.inventory_rounded, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 12),
+            const Text('No Goods Received Notes (GRN)', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 6),
+            const Text(
+              'Inward supplier deliveries, physical bills & invoice taxes are recorded here',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: () => _openRecordGRNDialog(context),
+              icon: const Icon(Icons.add, size: 16),
+              label: const Text('Record First GRN Receipt'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF10B981),
+                foregroundColor: Colors.white,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

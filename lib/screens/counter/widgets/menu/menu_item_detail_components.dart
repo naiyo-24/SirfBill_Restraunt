@@ -134,11 +134,13 @@ class MenuItemDetailHeader extends StatelessWidget {
         Positioned(
           bottom: 12,
           left: 14,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          right: 14,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               MenuItemDietaryPill(isVeg: item.isVeg),
-              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                 decoration: BoxDecoration(
@@ -147,6 +149,8 @@ class MenuItemDetailHeader extends StatelessWidget {
                 ),
                 child: Text(
                   categoryName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 10.5,
@@ -512,56 +516,68 @@ class MenuItemActionsFooter extends StatelessWidget {
     final cardInnerBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: cardInnerBg,
         border: Border(top: BorderSide(color: borderColor)),
       ),
       child: Row(
         children: [
-          OutlinedButton.icon(
-            onPressed: () {
-              onToggleAvailability();
-              Navigator.of(context).pop();
-            },
-            icon: Icon(
-              item.isAvailable ? Icons.block_rounded : Icons.check_circle_rounded,
-              size: 15,
-            ),
-            label: Text(
-              item.isAvailable ? 'Mark Out of Stock' : 'Mark In Stock',
-              style: const TextStyle(fontSize: 12),
-            ),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: item.isAvailable ? const Color(0xFFEF4444) : const Color(0xFF10B981),
-              side: BorderSide(
-                color: item.isAvailable ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+          Flexible(
+            child: OutlinedButton.icon(
+              onPressed: () {
+                onToggleAvailability();
+                Navigator.of(context).pop();
+              },
+              icon: Icon(
+                item.isAvailable ? Icons.block_rounded : Icons.check_circle_rounded,
+                size: 14,
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  item.isAvailable ? 'Mark Out of Stock' : 'Mark In Stock',
+                  maxLines: 1,
+                  style: const TextStyle(fontSize: 11.5),
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: item.isAvailable ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+                side: BorderSide(
+                  color: item.isAvailable ? const Color(0xFFEF4444) : const Color(0xFF10B981),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 6),
           IconButton(
             tooltip: 'Delete Dish',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
             onPressed: () {
               Navigator.of(context).pop();
               onDelete();
             },
             icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 20),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           ElevatedButton.icon(
             onPressed: () {
               Navigator.of(context).pop();
               onEdit();
             },
             icon: const Icon(Icons.edit_outlined, size: 15),
-            label: const Text('Edit Item', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+            label: const Text(
+              'Edit Item',
+              maxLines: 1,
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+            ),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF10B981),
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
           ),

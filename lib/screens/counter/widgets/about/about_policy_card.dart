@@ -27,12 +27,14 @@ class AboutLegalComplianceCard extends StatelessWidget {
               size: 22,
             ),
             const SizedBox(width: 10),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : const Color(0xFF1E293B),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : const Color(0xFF1E293B),
+                ),
               ),
             ),
           ],
@@ -71,7 +73,7 @@ class AboutLegalComplianceCard extends StatelessWidget {
     final accentGreen = isDark ? const Color(0xFF34D399) : const Color(0xFF15803D);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(14),
@@ -88,17 +90,21 @@ class AboutLegalComplianceCard extends StatelessWidget {
                 content: AboutUsPolicies.privacyPolicy,
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
                 child: Row(
                   children: [
-                    Icon(Icons.privacy_tip_outlined, size: 16, color: accentGreen),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Privacy Policy',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: accentGreen,
+                    Icon(Icons.privacy_tip_outlined, size: 15, color: accentGreen),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'Privacy Policy',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: accentGreen,
+                        ),
                       ),
                     ),
                   ],
@@ -107,7 +113,7 @@ class AboutLegalComplianceCard extends StatelessWidget {
             ),
           ),
           Container(height: 20, width: 1, color: borderColor),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Expanded(
             child: InkWell(
               borderRadius: BorderRadius.circular(8),
@@ -117,17 +123,21 @@ class AboutLegalComplianceCard extends StatelessWidget {
                 content: AboutUsPolicies.termsAndConditions,
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
                 child: Row(
                   children: [
-                    Icon(Icons.gavel_rounded, size: 16, color: accentGreen),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Terms & Conditions',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: accentGreen,
+                    Icon(Icons.gavel_rounded, size: 15, color: accentGreen),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'Terms & Conditions',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: accentGreen,
+                        ),
                       ),
                     ),
                   ],

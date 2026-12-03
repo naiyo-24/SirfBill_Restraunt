@@ -160,7 +160,7 @@ class PosTableSelector extends StatelessWidget {
 
           // Horizontal Scrollable Table Chips (T1, T2, T3, T4...)
           SizedBox(
-            height: 72,
+            height: 78,
             child: displayList.isEmpty
                 ? Center(
                     child: Text(
@@ -192,7 +192,7 @@ class PosTableSelector extends StatelessWidget {
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 160),
                           width: 96,
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? statusPrimaryColor
@@ -220,65 +220,68 @@ class PosTableSelector extends StatelessWidget {
                                   ]
                                 : null,
                           ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                table.label,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w900,
-                                  color: isSelected
-                                      ? Colors.white
-                                      : (isOccupied
-                                          ? const Color(0xFFDC2626)
-                                          : (isReserved
-                                              ? const Color(0xFFD97706)
-                                              : (isDark ? Colors.white : const Color(0xFF0F172A)))),
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${table.capacity} Seater',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                  color: isSelected
-                                      ? Colors.white.withValues(alpha: 0.9)
-                                      : (isOccupied
-                                          ? const Color(0xFFDC2626)
-                                          : (isReserved ? const Color(0xFFB45309) : const Color(0xFF64748B))),
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 2),
-                              if (isOccupied)
-                                TableLiveDurationBadge(
-                                  table: table,
-                                  isSelected: isSelected,
-                                )
-                              else
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
                                 Text(
-                                  isOccupied
-                                      ? 'Occupied'
-                                      : (isReserved ? 'Reserved' : 'Empty'),
+                                  table.label,
                                   style: TextStyle(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w900,
                                     color: isSelected
-                                        ? Colors.white.withValues(alpha: 0.9)
+                                        ? Colors.white
                                         : (isOccupied
-                                            ? const Color(0xFFEF4444)
-                                            : (isReserved ? const Color(0xFFF59E0B) : const Color(0xFF10B981))),
+                                            ? const Color(0xFFDC2626)
+                                            : (isReserved
+                                                ? const Color(0xFFD97706)
+                                                : (isDark ? Colors.white : const Color(0xFF0F172A)))),
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                            ],
+                                const SizedBox(height: 1),
+                                Text(
+                                  '${table.capacity} Seater',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: isSelected
+                                        ? Colors.white.withValues(alpha: 0.9)
+                                        : (isOccupied
+                                            ? const Color(0xFFDC2626)
+                                            : (isReserved ? const Color(0xFFB45309) : const Color(0xFF64748B))),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 1),
+                                if (isOccupied)
+                                  TableLiveDurationBadge(
+                                    table: table,
+                                    isSelected: isSelected,
+                                  )
+                                else
+                                  Text(
+                                    isOccupied
+                                        ? 'Occupied'
+                                        : (isReserved ? 'Reserved' : 'Empty'),
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: isSelected
+                                          ? Colors.white.withValues(alpha: 0.9)
+                                          : (isOccupied
+                                              ? const Color(0xFFEF4444)
+                                              : (isReserved ? const Color(0xFFF59E0B) : const Color(0xFF10B981))),
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       );

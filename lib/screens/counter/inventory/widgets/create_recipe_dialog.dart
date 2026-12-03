@@ -204,18 +204,28 @@ class _CreateRecipeDialogState extends State<CreateRecipeDialog> {
             : Form(
                 key: _formKey,
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildHeader(context, isDark),
-                    const SizedBox(height: 16),
-                    _buildDishAndYieldSelectors(isDark),
-                    const SizedBox(height: 16),
-                    _buildLinesHeader(),
-                    const SizedBox(height: 8),
-                    Expanded(child: _buildLinesList(isDark)),
                     const SizedBox(height: 12),
-                    _buildEstimatedCostSummary(isDark),
-                    const SizedBox(height: 16),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildDishAndYieldSelectors(isDark),
+                            const SizedBox(height: 14),
+                            _buildLinesHeader(),
+                            const SizedBox(height: 8),
+                            _buildLinesList(isDark),
+                            const SizedBox(height: 12),
+                            _buildEstimatedCostSummary(isDark),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
                     _buildActions(context),
                   ],
                 ),
@@ -272,8 +282,14 @@ class _CreateRecipeDialogState extends State<CreateRecipeDialog> {
           final isSmall = constraints.maxWidth < 480;
           final dishDropdown = DropdownButtonFormField<PosMenuItem>(
             initialValue: _selectedMenuItem,
+            isExpanded: true,
             decoration: const InputDecoration(labelText: 'Menu Item / Dish *', border: OutlineInputBorder(), isDense: true),
-            items: _menuItems.map((m) => DropdownMenuItem(value: m, child: Text('${m.name} (₹${m.price.toStringAsFixed(0)})', overflow: TextOverflow.ellipsis))).toList(),
+            items: _menuItems
+                .map((m) => DropdownMenuItem(
+                      value: m,
+                      child: Text('${m.name} (₹${m.price.toStringAsFixed(0)})', maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ))
+                .toList(),
             onChanged: (val) => setState(() => _selectedMenuItem = val),
             validator: (v) => v == null ? 'Select dish' : null,
           );
@@ -360,6 +376,8 @@ class _CreateRecipeDialogState extends State<CreateRecipeDialog> {
       builder: (context, constraints) {
         final isSmall = constraints.maxWidth < 500;
         return ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
           itemCount: _lines.length,
           itemBuilder: (context, index) {
             final line = _lines[index];
@@ -471,17 +489,22 @@ class _CreateRecipeDialogState extends State<CreateRecipeDialog> {
   }
 
   Widget _buildActions(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        const SizedBox(width: 12),
-        ElevatedButton(
-          onPressed: _isSaving ? null : _saveRecipe,
-          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF10B981), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12)),
-          child: _isSaving ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Save Recipe BOM', style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-      ],
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        alignment: WrapAlignment.end,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: _isSaving ? null : _saveRecipe,
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF10B981), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12)),
+            child: _isSaving ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Save Recipe BOM', style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
     );
   }
 }

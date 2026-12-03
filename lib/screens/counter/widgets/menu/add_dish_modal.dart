@@ -161,13 +161,16 @@ class _AddDishModalState extends State<AddDishModal> {
         ? _selectedCatId
         : (selectableCats.isNotEmpty ? selectableCats.first.id : null);
 
+    final isCompactScreen = MediaQuery.sizeOf(context).width < 460;
+
     return Dialog(
       backgroundColor: cardBg,
+      insetPadding: EdgeInsets.symmetric(horizontal: isCompactScreen ? 14 : 24, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: Padding(
-          padding: const EdgeInsets.all(22),
+          padding: EdgeInsets.all(isCompactScreen ? 16 : 22),
           child: Form(
             key: _formKey,
             child: SingleChildScrollView(
@@ -176,20 +179,25 @@ class _AddDishModalState extends State<AddDishModal> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Icon(
-                            widget.initialDish != null ? Icons.edit_note_rounded : Icons.restaurant_menu_rounded,
-                            color: const Color(0xFF10B981),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            widget.initialDish != null ? 'Edit Food Item' : 'Add New Food Item',
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                          ),
-                        ],
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Icon(
+                              widget.initialDish != null ? Icons.edit_note_rounded : Icons.restaurant_menu_rounded,
+                              color: const Color(0xFF10B981),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                widget.initialDish != null ? 'Edit Food Item' : 'Add New Food Item',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(context),
@@ -199,153 +207,201 @@ class _AddDishModalState extends State<AddDishModal> {
                   ),
                   const SizedBox(height: 14),
 
-                  // Item Name & Short Code Row
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        flex: 7,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Dish / Beverage Name', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 6),
-                            TextFormField(
-                              controller: _nameController,
-                              validator: (v) => v == null || v.trim().isEmpty ? 'Enter dish name' : null,
-                              decoration: InputDecoration(
-                                hintText: 'e.g. Paneer Butter Masala',
-                                hintStyle: const TextStyle(fontSize: 12),
-                                isDense: true,
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                              ),
+                  // Item Name, Short Code, Category & Price (Responsive to narrow mobile viewports)
+                  LayoutBuilder(
+                    builder: (context, formConstraints) {
+                      final nameField = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Dish / Beverage Name', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 6),
+                          TextFormField(
+                            controller: _nameController,
+                            validator: (v) => v == null || v.trim().isEmpty ? 'Enter dish name' : null,
+                            decoration: InputDecoration(
+                              hintText: 'e.g. Paneer Butter Masala',
+                              hintStyle: const TextStyle(fontSize: 12),
+                              isDense: true,
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
+                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 4,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text('Short Code', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                                Text(
-                                  _isCustomShortCode ? 'Manual' : 'Auto',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: _isCustomShortCode ? const Color(0xFF3B82F6) : const Color(0xFF10B981),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            TextFormField(
-                              controller: _shortCodeController,
-                              textCapitalization: TextCapitalization.characters,
-                              onChanged: (v) {
-                                setState(() {
-                                  _isCustomShortCode = v.trim().isNotEmpty;
-                                });
-                              },
-                              style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
-                              decoration: InputDecoration(
-                                hintText: 'e.g. PBM',
-                                hintStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.normal, letterSpacing: 0),
-                                isDense: true,
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
+                          ),
+                        ],
+                      );
 
-                  // Category & Price
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text('Category', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                                if (widget.onAddNewCategory != null)
-                                  InkWell(
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      widget.onAddNewCategory!();
-                                    },
-                                    child: const Text(
-                                      '+ New',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.bold,
-                                        color: Color(0xFF10B981),
-                                      ),
+                      final shortCodeField = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  'Short Code',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                _isCustomShortCode ? 'Manual' : 'Auto',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: _isCustomShortCode ? const Color(0xFF3B82F6) : const Color(0xFF10B981),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          TextFormField(
+                            controller: _shortCodeController,
+                            textCapitalization: TextCapitalization.characters,
+                            onChanged: (v) {
+                              setState(() {
+                                _isCustomShortCode = v.trim().isNotEmpty;
+                              });
+                            },
+                            style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
+                            decoration: InputDecoration(
+                              hintText: 'e.g. PBM',
+                              hintStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.normal, letterSpacing: 0),
+                              isDense: true,
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
+                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
+                            ),
+                          ),
+                        ],
+                      );
+
+                      final categoryField = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  'Category',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                              if (widget.onAddNewCategory != null)
+                                InkWell(
+                                  onTap: () {
+                                    Navigator.pop(context);
+                                    widget.onAddNewCategory!();
+                                  },
+                                  child: const Text(
+                                    '+ New',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF10B981),
                                     ),
                                   ),
-                              ],
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          DropdownButtonFormField<String>(
+                            initialValue: currentCatVal,
+                            isExpanded: true,
+                            items: selectableCats.map((c) {
+                              return DropdownMenuItem(
+                                value: c.id,
+                                child: Text(
+                                  '${c.iconEmoji} ${c.name}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (val) {
+                              if (val != null) setState(() => _selectedCatId = val);
+                            },
+                            decoration: InputDecoration(
+                              isDense: true,
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
+                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
                             ),
-                            const SizedBox(height: 6),
-                            DropdownButtonFormField<String>(
-                              initialValue: currentCatVal,
-                              items: selectableCats.map((c) {
-                                return DropdownMenuItem(value: c.id, child: Text('${c.iconEmoji} ${c.name}'));
-                              }).toList(),
-                              onChanged: (val) {
-                                if (val != null) setState(() => _selectedCatId = val);
-                              },
-                              decoration: InputDecoration(
-                                isDense: true,
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                              ),
+                          ),
+                        ],
+                      );
+
+                      final priceField = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Price (₹)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 6),
+                          TextFormField(
+                            controller: _priceController,
+                            keyboardType: TextInputType.number,
+                            validator: (v) {
+                              if (v == null || v.trim().isEmpty) {
+                                return 'Enter price';
+                              }
+                              if (double.tryParse(v) == null) {
+                                return 'Invalid price';
+                              }
+                              return null;
+                            },
+                            decoration: InputDecoration(
+                              hintText: 'e.g. 250',
+                              hintStyle: const TextStyle(fontSize: 12),
+                              isDense: true,
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
+                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
+                          ),
+                        ],
+                      );
+
+                      if (formConstraints.maxWidth < 380) {
+                        return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Price (₹)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 6),
-                            TextFormField(
-                              controller: _priceController,
-                              keyboardType: TextInputType.number,
-                              validator: (v) {
-                                if (v == null || v.trim().isEmpty) {
-                                  return 'Enter price';
-                                }
-                                if (double.tryParse(v) == null) {
-                                  return 'Invalid price';
-                                }
-                                return null;
-                              },
-                              decoration: InputDecoration(
-                                hintText: 'e.g. 250',
-                                hintStyle: const TextStyle(fontSize: 12),
-                                isDense: true,
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: borderColor)),
-                              ),
+                            nameField,
+                            const SizedBox(height: 12),
+                            categoryField,
+                            const SizedBox(height: 12),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(child: shortCodeField),
+                                const SizedBox(width: 10),
+                                Expanded(child: priceField),
+                              ],
                             ),
                           ],
-                        ),
-                      ),
-                    ],
+                        );
+                      }
+
+                      return Column(
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(flex: 7, child: nameField),
+                              const SizedBox(width: 10),
+                              Expanded(flex: 4, child: shortCodeField),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: categoryField),
+                              const SizedBox(width: 10),
+                              Expanded(child: priceField),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: 12),
 

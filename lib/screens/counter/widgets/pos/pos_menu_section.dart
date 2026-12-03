@@ -13,6 +13,7 @@ class PosMenuSection extends StatelessWidget {
   final ValueChanged<String> onSelectCategory;
   final ValueChanged<PosMenuItem> onAddItem;
   final VoidCallback onReloadMenu;
+  final Map<String, int> cartQuantities;
 
   const PosMenuSection({
     super.key,
@@ -24,6 +25,7 @@ class PosMenuSection extends StatelessWidget {
     required this.onSelectCategory,
     required this.onAddItem,
     required this.onReloadMenu,
+    this.cartQuantities = const {},
   });
 
   @override
@@ -70,6 +72,7 @@ class PosMenuSection extends StatelessWidget {
                     )
                   : PosMenuGrid(
                       items: filteredItems,
+                      cartQuantities: cartQuantities,
                       onAddItem: onAddItem,
                     )),
         ),

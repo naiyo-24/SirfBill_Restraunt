@@ -234,6 +234,7 @@ class _IngredientImagePickerState extends State<IngredientImagePicker> {
                 child: Container(
                   height: 72,
                   width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
@@ -256,13 +257,18 @@ class _IngredientImagePickerState extends State<IngredientImagePicker> {
                             ],
                           )
                         : const Row(
-                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(Icons.cloud_upload_outlined, color: Color(0xFF10B981), size: 20),
                               SizedBox(width: 8),
-                              Text(
-                                'Click to browse & upload image from device',
-                                style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                              Flexible(
+                                child: Text(
+                                  'Click to browse & upload image from device',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                ),
                               ),
                             ],
                           ),

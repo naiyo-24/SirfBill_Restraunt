@@ -147,13 +147,13 @@ class _InventoryDashboardSectionState extends State<InventoryDashboardSection> {
 
         if (width >= 1100) {
           crossAxisCount = 4;
-          childAspectRatio = 1.95;
+          childAspectRatio = 1.85;
         } else if (width >= 600) {
           crossAxisCount = 2;
-          childAspectRatio = 2.1;
+          childAspectRatio = 1.9;
         } else {
           crossAxisCount = 1;
-          childAspectRatio = 3.2;
+          childAspectRatio = 2.55;
         }
 
         return GridView.count(

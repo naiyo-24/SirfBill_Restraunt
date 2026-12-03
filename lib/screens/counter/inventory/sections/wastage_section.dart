@@ -77,9 +77,10 @@ class _WastageSectionState extends State<WastageSection> {
       return matchQuery && matchReason;
     }).toList();
 
-    return Column(
-      children: [
-        InventoryHeader(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompactViewport = constraints.maxWidth < 650 || constraints.maxHeight < 680;
+        final header = InventoryHeader(
           title: 'Wastage & Spoilage Tracking',
           subtitle: 'Decouple food loss from COGS with raw material spoilage, recipe BOM prep discards & void audits',
           searchController: _searchController,
@@ -97,29 +98,62 @@ class _WastageSectionState extends State<WastageSection> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
           ),
-        ),
-        _buildMetricSummaryBanner(isDark),
-        if (_safeSummary.topWastedIngredients.isNotEmpty) _buildTopLeakageRadar(isDark),
-        _buildFilterBar(isDark),
-        Expanded(
-          child: _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : (filtered.isEmpty
-                  ? _buildEmptyState(isDark)
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(24),
-                      itemCount: filtered.length,
-                      itemBuilder: (context, index) {
-                        return _buildWastageCard(context, filtered[index], isDark);
-                      },
-                    )),
-        ),
-      ],
+        );
+        final summaryBanner = _buildMetricSummaryBanner(isDark);
+        final radar = _safeSummary.topWastedIngredients.isNotEmpty ? _buildTopLeakageRadar(isDark) : null;
+        final filterBar = _buildFilterBar(isDark);
+
+        Widget buildContent({required bool shrinkWrap}) {
+          if (_isLoading) {
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: 40),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          if (filtered.isEmpty) {
+            return _buildEmptyState(isDark);
+          }
+          return ListView.builder(
+            shrinkWrap: shrinkWrap,
+            physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
+            padding: EdgeInsets.all(shrinkWrap ? 14 : 24),
+            itemCount: filtered.length,
+            itemBuilder: (context, index) {
+              return _buildWastageCard(context, filtered[index], isDark);
+            },
+          );
+        }
+
+        if (isCompactViewport) {
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                header,
+                summaryBanner,
+                if (radar != null) radar,
+                filterBar,
+                buildContent(shrinkWrap: true),
+              ],
+            ),
+          );
+        }
+
+        return Column(
+          children: [
+            header,
+            summaryBanner,
+            if (radar != null) radar,
+            filterBar,
+            Expanded(child: buildContent(shrinkWrap: false)),
+          ],
+        );
+      },
     );
   }
 
   Widget _buildMetricSummaryBanner(bool isDark) {
     final s = _safeSummary;
+    final primaryReason = s.lossByReasonInr.isNotEmpty ? s.lossByReasonInr.keys.first : 'None';
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -128,35 +162,66 @@ class _WastageSectionState extends State<WastageSection> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _buildSummaryCell('Financial Loss (30d)', '₹${s.totalFinancialLossInr.toStringAsFixed(2)}', const Color(0xFFEF4444), isDark),
-            _buildDivider(isDark),
-            _buildSummaryCell('Wastage Incidents', '${s.totalWasteIncidents} logged', const Color(0xFFEA580C), isDark),
-            _buildDivider(isDark),
-            _buildSummaryCell('Primary Loss Reason', s.lossByReasonInr.isNotEmpty ? s.lossByReasonInr.keys.first : 'None', const Color(0xFF7C3AED), isDark),
-            _buildDivider(isDark),
-            _buildSummaryCell('Leakage Scope', '${_safeLogs.length} ledger records', isDark ? Colors.white : const Color(0xFF0F172A), isDark),
-          ],
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 560) {
+            return Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: _buildSummaryCell('Financial Loss (30d)', '₹${s.totalFinancialLossInr.toStringAsFixed(2)}', const Color(0xFFEF4444), isDark)),
+                    _buildDivider(isDark),
+                    Expanded(child: _buildSummaryCell('Wastage Incidents', '${s.totalWasteIncidents} logged', const Color(0xFFEA580C), isDark)),
+                  ],
+                ),
+                Divider(height: 18, color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+                Row(
+                  children: [
+                    Expanded(child: _buildSummaryCell('Primary Loss Reason', primaryReason, const Color(0xFF7C3AED), isDark)),
+                    _buildDivider(isDark),
+                    Expanded(child: _buildSummaryCell('Leakage Scope', '${_safeLogs.length} ledger records', isDark ? Colors.white : const Color(0xFF0F172A), isDark)),
+                  ],
+                ),
+              ],
+            );
+          }
+
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              Expanded(child: _buildSummaryCell('Financial Loss (30d)', '₹${s.totalFinancialLossInr.toStringAsFixed(2)}', const Color(0xFFEF4444), isDark)),
+              _buildDivider(isDark),
+              Expanded(child: _buildSummaryCell('Wastage Incidents', '${s.totalWasteIncidents} logged', const Color(0xFFEA580C), isDark)),
+              _buildDivider(isDark),
+              Expanded(child: _buildSummaryCell('Primary Loss Reason', primaryReason, const Color(0xFF7C3AED), isDark)),
+              _buildDivider(isDark),
+              Expanded(child: _buildSummaryCell('Leakage Scope', '${_safeLogs.length} ledger records', isDark ? Colors.white : const Color(0xFF0F172A), isDark)),
+            ],
+          );
+        },
       ),
     );
   }
 
   Widget _buildDivider(bool isDark) {
-    return Container(height: 32, width: 1, margin: const EdgeInsets.symmetric(horizontal: 12), color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0));
+    return Container(height: 32, width: 1, margin: const EdgeInsets.symmetric(horizontal: 10), color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0));
   }
 
   Widget _buildSummaryCell(String label, String value, Color color, bool isDark) {
     return Column(
       children: [
-        Text(label, style: TextStyle(fontSize: 11, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B))),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 11, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+        ),
         const SizedBox(height: 3),
-        Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: color)),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: color)),
+        ),
       ],
     );
   }
@@ -204,29 +269,23 @@ class _WastageSectionState extends State<WastageSection> {
 
   Widget _buildFilterBar(bool isDark) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF0F172A) : Colors.white,
         border: Border(bottom: BorderSide(color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0))),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        child: Row(
-          children: [
-            _buildFilterChip('All Loss (${_safeLogs.length})', null),
-            const SizedBox(width: 6),
-            _buildFilterChip('Spoilage', 'SPOILAGE'),
-            const SizedBox(width: 6),
-            _buildFilterChip('Burnt / Ruined', 'BURNT'),
-            const SizedBox(width: 6),
-            _buildFilterChip('Expired', 'EXPIR'),
-            const SizedBox(width: 6),
-            _buildFilterChip('Customer Return', 'RETURN'),
-            const SizedBox(width: 6),
-            _buildFilterChip('Prep Trim', 'TRIM'),
-          ],
-        ),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          _buildFilterChip('All Loss (${_safeLogs.length})', null),
+          _buildFilterChip('Spoilage', 'SPOILAGE'),
+          _buildFilterChip('Burnt / Ruined', 'BURNT'),
+          _buildFilterChip('Expired', 'EXPIR'),
+          _buildFilterChip('Customer Return', 'RETURN'),
+          _buildFilterChip('Prep Trim', 'TRIM'),
+        ],
       ),
     );
   }
@@ -234,6 +293,8 @@ class _WastageSectionState extends State<WastageSection> {
   Widget _buildFilterChip(String label, String? reasonCode) {
     final isSelected = _reasonFilter == reasonCode;
     return ChoiceChip(
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       label: Text(label, style: TextStyle(fontSize: 11, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
       selected: isSelected,
       onSelected: (_) => setState(() => _reasonFilter = reasonCode),
@@ -243,25 +304,32 @@ class _WastageSectionState extends State<WastageSection> {
 
   Widget _buildEmptyState(bool isDark) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.verified_rounded, size: 52, color: Colors.green.shade400),
-          const SizedBox(height: 12),
-          const Text('Zero Wastage Logged', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 4),
-          Text(
-            'No raw material spoilage, burnt prep pots, or void returns recorded.',
-            style: TextStyle(fontSize: 12, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton.icon(
-            onPressed: () => LogWastageDialog.show(context, onLogged: _loadData),
-            icon: const Icon(Icons.delete_outline, size: 16),
-            label: const Text('Log First Kitchen Wastage'),
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444), foregroundColor: Colors.white),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.verified_rounded, size: 46, color: Colors.green.shade400),
+            const SizedBox(height: 12),
+            const Text('Zero Wastage Logged', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const SizedBox(height: 6),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Text(
+                'No raw material spoilage, burnt prep pots, or void returns recorded.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12.5, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B), height: 1.4),
+              ),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: () => LogWastageDialog.show(context, onLogged: _loadData),
+              icon: const Icon(Icons.delete_outline, size: 16),
+              label: const Text('Log First Kitchen Wastage'),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444), foregroundColor: Colors.white),
+            ),
+          ],
+        ),
       ),
     );
   }

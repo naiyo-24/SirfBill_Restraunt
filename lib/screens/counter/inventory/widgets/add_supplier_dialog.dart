@@ -81,108 +81,121 @@ class _AddSupplierDialogState extends State<AddSupplierDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final isCompact = MediaQuery.sizeOf(context).width < 460;
+
     return AlertDialog(
+      insetPadding: EdgeInsets.symmetric(horizontal: isCompact ? 14 : 40, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: const Text('Add Supplier / Vendor', style: TextStyle(fontWeight: FontWeight.bold)),
       content: SizedBox(
         width: 480,
         child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: _nameCtrl,
-                decoration: const InputDecoration(labelText: 'Company / Business Name *'),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _contactCtrl,
-                      decoration: const InputDecoration(labelText: 'Contact Person Name'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextField(
-                      controller: _phoneCtrl,
-                      keyboardType: TextInputType.phone,
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(10),
-                        FilteringTextInputFormatter.digitsOnly,
-                      ],
-                      decoration: const InputDecoration(
-                        labelText: 'Phone Number',
-                        hintText: '10-digit mobile number',
-                      ),
-                    ),
-                  ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth < 380;
+              final contactField = TextField(
+                controller: _contactCtrl,
+                decoration: const InputDecoration(labelText: 'Contact Person Name'),
+              );
+              final phoneField = TextField(
+                controller: _phoneCtrl,
+                keyboardType: TextInputType.phone,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(10),
+                  FilteringTextInputFormatter.digitsOnly,
                 ],
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _emailCtrl,
-                keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
-                  labelText: 'Email Address',
-                  hintText: 'e.g. billing@vendor.com',
+                  labelText: 'Phone Number',
+                  hintText: '10-digit mobile number',
                 ),
-              ),
-              const SizedBox(height: 10),
-              Row(
+              );
+              final gstinField = TextField(
+                controller: _gstinCtrl,
+                maxLength: 15,
+                textCapitalization: TextCapitalization.characters,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(15),
+                  FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+                  _UpperCaseInputFormatter(),
+                ],
+                onChanged: (val) {
+                  setState(() {
+                    if (val.trim().isNotEmpty && val.trim().length != 15) {
+                      _gstinError = 'Must be 15 chars (${val.trim().length}/15)';
+                    } else {
+                      _gstinError = null;
+                    }
+                  });
+                },
+                decoration: InputDecoration(
+                  labelText: 'GSTIN (15 Chars)',
+                  hintText: 'e.g. 19AAAAA0000A1Z5',
+                  errorText: _gstinError,
+                ),
+              );
+              final termsField = TextField(
+                controller: _termsCtrl,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(labelText: 'Credit Terms (Days)'),
+              );
+
+              return Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    flex: 3,
-                    child: TextField(
-                      controller: _gstinCtrl,
-                      maxLength: 15,
-                      textCapitalization: TextCapitalization.characters,
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(15),
-                        FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
-                        _UpperCaseInputFormatter(),
+                  TextField(
+                    controller: _nameCtrl,
+                    decoration: const InputDecoration(labelText: 'Company / Business Name *'),
+                  ),
+                  const SizedBox(height: 10),
+                  if (isNarrow) ...[
+                    contactField,
+                    const SizedBox(height: 10),
+                    phoneField,
+                  ] else
+                    Row(
+                      children: [
+                        Expanded(child: contactField),
+                        const SizedBox(width: 12),
+                        Expanded(child: phoneField),
                       ],
-                      onChanged: (val) {
-                        setState(() {
-                          if (val.trim().isNotEmpty && val.trim().length != 15) {
-                            _gstinError = 'Must be 15 chars (${val.trim().length}/15)';
-                          } else {
-                            _gstinError = null;
-                          }
-                        });
-                      },
-                      decoration: InputDecoration(
-                        labelText: 'GSTIN (15 Chars)',
-                        hintText: 'e.g. 19AAAAA0000A1Z5',
-                        errorText: _gstinError,
-                      ),
+                    ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _emailCtrl,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(
+                      labelText: 'Email Address',
+                      hintText: 'e.g. billing@vendor.com',
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: TextField(
-                      controller: _termsCtrl,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: const InputDecoration(labelText: 'Credit Terms (Days)'),
+                  const SizedBox(height: 10),
+                  if (isNarrow) ...[
+                    gstinField,
+                    const SizedBox(height: 10),
+                    termsField,
+                  ] else
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 3, child: gstinField),
+                        const SizedBox(width: 12),
+                        Expanded(flex: 2, child: termsField),
+                      ],
+                    ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _addressCtrl,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Business Address',
+                      hintText: 'Shop / Warehouse address',
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _addressCtrl,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Business Address',
-                  hintText: 'Shop / Warehouse address',
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),

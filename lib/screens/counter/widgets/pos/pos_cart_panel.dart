@@ -67,7 +67,8 @@ class _PosCartPanelState extends ConsumerState<PosCartPanel> {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final isCompactHeight = constraints.maxHeight < 720;
-          final isExtremeCompact = constraints.maxHeight < 460;
+          final isExtremeCompact = constraints.maxHeight < 460 ||
+              (widget.isMobile && constraints.maxHeight < 680);
 
           // 1. Top Header Section (Fixed, non-scrolling: Tables + Customer + Held Banner + Items Header)
           final headerSection = PosCartHeaderSection(
@@ -126,7 +127,12 @@ class _PosCartPanelState extends ConsumerState<PosCartPanel> {
             posState: posState,
             isCompact: isCompactHeight,
             onNotesChanged: posNotifier.setOrderNotes,
-            onAddDiscount: () => PosBillingDialogs.showDiscountDialog(context, posNotifier),
+            onAddDiscount: () => PosBillingDialogs.showDiscountDialog(
+              context,
+              posNotifier,
+              currentDiscountPercent: posState.discountPercent,
+            ),
+            onRemoveDiscount: () => posNotifier.setDiscount(0.0),
             onSaveHold: () => PosOrderActionController.handleSaveHold(
               context: context,
               ref: ref,
