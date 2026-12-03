@@ -422,6 +422,7 @@ class _RestaurantAdminPanelScreenState extends ConsumerState<RestaurantAdminPane
                                   // TAB 2: USERS & ROLES
                                   AdminUsersTab(
                                     staffUsers: _staffUsers,
+                                    branches: _branches,
                                     searchQuery: _searchQuery,
                                     onSearchChanged: (val) => setState(() => _searchQuery = val),
                                     onAddUser: _showAddUserDialog,

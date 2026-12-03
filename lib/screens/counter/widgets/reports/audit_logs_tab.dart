@@ -176,9 +176,14 @@ class _AuditLogsTabState extends State<AuditLogsTab> {
       filtered.sort((a, b) => b.timestamp.compareTo(a.timestamp));
     }
 
+    final isCompactScreen = MediaQuery.sizeOf(context).width < 600;
+
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+      padding: EdgeInsets.symmetric(
+        horizontal: isCompactScreen ? 12 : 22,
+        vertical: isCompactScreen ? 14 : 20,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -315,8 +320,9 @@ class _AuditLogsTabState extends State<AuditLogsTab> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final w = constraints.maxWidth;
-        final cols = w < 600 ? 1 : (w < 1100 ? 2 : 4);
-        final aspect = w < 600 ? 2.6 : (w < 1100 ? 2.3 : 1.95);
+        final isNarrow = w < 600;
+        final cols = isNarrow ? 1 : (w < 1100 ? 2 : 4);
+        final aspect = w < 1100 ? 2.1 : 1.85;
 
         final items = [
           _AuditKpiData(
@@ -359,81 +365,74 @@ class _AuditLogsTabState extends State<AuditLogsTab> {
           ),
         ];
 
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: cols,
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16,
-            childAspectRatio: aspect,
-          ),
-          itemCount: items.length,
-          itemBuilder: (context, idx) {
-            final card = items[idx];
-            return Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+        Widget buildCard(_AuditKpiData card) {
+          return Container(
+            padding: EdgeInsets.all(isNarrow ? 14 : 18),
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1E293B) : Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(9),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: card.gradient,
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: card.gradient,
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: [
+                          BoxShadow(
+                            color: card.accentColor.withValues(alpha: 0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
                           ),
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: card.accentColor.withValues(alpha: 0.3),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: Icon(card.icon, color: Colors.white, size: 18),
+                        ],
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: card.accentColor.withValues(alpha: isDark ? 0.2 : 0.1),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          card.badge,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: card.accentColor,
-                          ),
+                      child: Icon(card.icon, color: Colors.white, size: 18),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: card.accentColor.withValues(alpha: isDark ? 0.2 : 0.1),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        card.badge,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: card.accentColor,
                         ),
                       ),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
+                    ),
+                  ],
+                ),
+                if (cols == 1) const SizedBox(height: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
                         card.value,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -444,33 +443,58 @@ class _AuditLogsTabState extends State<AuditLogsTab> {
                           letterSpacing: -0.5,
                         ),
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        card.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                        ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      card.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        card.subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
-                        ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      card.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
                       ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        }
+
+        if (cols == 1) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (int i = 0; i < items.length; i++) ...[
+                buildCard(items[i]),
+                if (i < items.length - 1) const SizedBox(height: 12),
+              ],
+            ],
+          );
+        }
+
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: cols,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            childAspectRatio: aspect,
+          ),
+          itemCount: items.length,
+          itemBuilder: (context, idx) => buildCard(items[idx]),
         );
       },
     );
@@ -846,7 +870,10 @@ class _AuditLogsTabState extends State<AuditLogsTab> {
                       ? const Color(0xFF334155).withValues(alpha: 0.35)
                       : const Color(0xFFF1F5F9).withValues(alpha: 0.7),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: MediaQuery.sizeOf(context).width < 600 ? 12 : 18,
+                      vertical: 14,
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -863,7 +890,7 @@ class _AuditLogsTabState extends State<AuditLogsTab> {
                             child: Icon(actionIcon, size: 18, color: accentColor),
                           ),
                         ),
-                        const SizedBox(width: 14),
+                        SizedBox(width: MediaQuery.sizeOf(context).width < 600 ? 10 : 14),
 
                         // Main Content
                         Expanded(
@@ -871,7 +898,10 @@ class _AuditLogsTabState extends State<AuditLogsTab> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               // Action Row
-                              Row(
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text(
                                     log.action,
@@ -881,7 +911,6 @@ class _AuditLogsTabState extends State<AuditLogsTab> {
                                       color: textColor,
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
 
                                   // Severity Badge
                                   Container(
@@ -899,35 +928,32 @@ class _AuditLogsTabState extends State<AuditLogsTab> {
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
 
                                   // Actor Name Pill
-                                  Flexible(
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(Icons.person_rounded, size: 10, color: subtextColor),
-                                          const SizedBox(width: 4),
-                                          Flexible(
-                                            child: Text(
-                                              log.actorName,
-                                              style: TextStyle(
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w700,
-                                                color: isDark ? Colors.grey[300] : const Color(0xFF475569),
-                                              ),
-                                              overflow: TextOverflow.ellipsis,
-                                              maxLines: 1,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.person_rounded, size: 10, color: subtextColor),
+                                        const SizedBox(width: 4),
+                                        Flexible(
+                                          child: Text(
+                                            log.actorName,
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                              color: isDark ? Colors.grey[300] : const Color(0xFF475569),
                                             ),
+                                            overflow: TextOverflow.ellipsis,
+                                            maxLines: 1,
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
