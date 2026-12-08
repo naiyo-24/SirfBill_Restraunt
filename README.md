@@ -211,43 +211,32 @@ flutter run -d macos
 
 ```
 lib/
-├── config/                               # API client, network interceptors & theme constants
-├── models/                               # Strong DTO data models
-│   ├── restaurant_pos_models.dart        # DiningTable, RestaurantOrder, PosCartItem
-│   ├── restaurant_report_models.dart     # SalesReportSummary, TopSellingDish, AuditLogEntry
-│   └── counter_models.dart               # Customer, ShopSettings, OutletInfo
-├── providers/                            # Riverpod global state providers
-│   ├── restaurant_pos_provider.dart      # Active cart, discounts, table binding
-│   ├── restaurant_table_provider.dart    # Floor plan status & occupancy timers
-│   ├── kitchen_display_provider.dart     # Real-time KDS kitchen order queue
-│   ├── restaurant_order_provider.dart    # Order lifecycle & state transitions
-│   └── restaurant_report_provider.dart   # Financial metrics & sales aggregations
+├── config/                               # API client, network interceptors & constants
+├── models/                               # Strong DTO data models (POS, reports, counter, hardware)
+├── notifiers/                            # State notifiers for reactive UI updates
+├── providers/                            # Riverpod global state providers (POS, tables, KDS, orders, reports)
 ├── router/                               # GoRouter configuration & route bindings
-├── screens/counter/                      # Main operational screens
-│   ├── billing_screen.dart               # POS Counter, menu catalogue, cart, hotkeys
-│   ├── table_management_screen.dart      # Floor visualizer & table layout
-│   ├── kitchen_display_screen.dart       # Live Kitchen Display System (KDS)
-│   ├── order_management_screen.dart      # Active & historical order register
-│   ├── reports_screen.dart               # Sales summaries, item mix & audit logs
-│   ├── menu_management_screen.dart       # Dish catalogues, modifiers, categories
-│   ├── inventory/                        # Inventory, Purchases & GRN management
-│   └── widgets/                          # Modular UI components
-│       ├── pos/                          # Settlement modal, receipt footer, settings
-│       │   ├── pos_bill_receipt_modal.dart
-│       │   ├── pos_bill_receipt_footer.dart
-│       │   ├── thermal_printer_settings_dialog.dart
-│       │   └── controllers/
-│       │       ├── pos_settlement_service.dart
-│       │       └── thermal_print_dispatcher.dart
-│       └── ...
-└── utils/                                # Core helper utilities
-    ├── esc_pos_raster_helper.dart        # High-performance ESC/POS raster generator
-    ├── usb_thermal_printer_service.dart  # Android USB OTG UsbManager bridge
-    ├── lan_thermal_printer_service.dart  # Raw TCP Port 9100 network printer bridge
-    ├── bluetooth_thermal_printer_service.dart # RFCOMM SPP Bluetooth printer bridge
-    ├── thermal_logo_enhancer.dart        # Dynamic monochrome contrast & cropping booster
-    ├── kot_printer_helper.dart           # Kitchen Order Ticket formatter
-    └── restaurant_bill_pdf_generator.dart# Customer thermal bill generator
+├── screens/                              # Feature-grouped application screens
+│   ├── admin/                            # Admin panel, subscription & licensing, growth plans
+│   ├── auth/                             # Login, onboarding & branch subscription gate
+│   ├── counter/                          # Main POS operational screens (billing, tables, KDS, inventory, reports)
+│   ├── crm/                              # Customer relationship & loyalty management
+│   ├── customer/                         # Customer-facing views
+│   ├── home/                             # Home dashboard & hardware order inquiry
+│   ├── splash/                           # App startup & initialization screen
+│   └── waiter/                           # Waiter ordering & table-side workflows
+├── services/                             # Core business & hardware services
+│   ├── hardware/                         # Thermal printer & peripheral integrations
+│   └── restaurant/                       # Restaurant domain API services
+├── themes/                               # Light/dark theme definitions & color tokens
+├── utils/                                # Core helper utilities
+│   ├── kot/                              # Kitchen Order Ticket formatters
+│   ├── esc_pos_raster_helper.dart        # High-performance ESC/POS raster generator
+│   ├── usb_thermal_printer_service.dart  # Android USB OTG UsbManager bridge
+│   ├── lan_thermal_printer_service.dart  # Raw TCP Port 9100 network printer bridge
+│   ├── bluetooth_thermal_printer_service.dart # RFCOMM SPP Bluetooth printer bridge
+│   └── pdf_generator.dart                # Customer bill & report PDF generator
+└── widgets/                              # Shared reusable UI widgets
 ```
 
 ---
