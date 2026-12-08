@@ -16,6 +16,10 @@
     <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Windows%20%7C%20Web%20%7C%20macOS-blue" alt="Platforms">
     <img src="https://img.shields.io/badge/Version-1.0.58%2B58-emerald" alt="Version">
   </p>
+  <p>
+    <a href="https://sirfbill.naiyo24.com/">🌐 Website</a> •
+    <a href="https://sirfbillrestaurant.naiyo24.com/">💻 Web Version</a>
+  </p>
 </div>
 
 ---
@@ -47,6 +51,7 @@
   - [Live KOT & Kitchen Display System (KDS)](#-live-kitchen-order-tickets-kot--kitchen-display-system-kds)
   - [Inventory, Purchases & Goods Received Notes (GRN)](#-inventory-purchases--goods-received-notes-grn)
   - [Executive Analytics & Financial Ledgers](#-executive-analytics--financial-ledgers)
+  - [Subscription & Licensing](#-subscription--licensing)
 - [Backend API Contract](#-backend-api-contract)
 - [Troubleshooting & Gotchas](#-troubleshooting--gotchas)
 - [License](#-license)
@@ -54,6 +59,8 @@
 ---
 
 ## 📖 Project Overview
+
+> **Design Docs:** See [DESIGN.md](DESIGN.md) for the Subscription Module architecture, data flow, and color palette.
 
 **SirfBill Restaurant** is an enterprise-grade Point of Sale (POS) and operations management platform engineered with **Flutter** (frontend) and **FastAPI** (backend). Built for high-volume restaurants, cafes, quick-service counters (QSR), cloud kitchens, and fine dining establishments, it unifies front-of-house guest ordering, multi-station kitchen dispatch, table seating states, inventory procurement, and hardware thermal printing.
 
