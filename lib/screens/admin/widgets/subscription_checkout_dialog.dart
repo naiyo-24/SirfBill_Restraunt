@@ -88,9 +88,11 @@ class _SubscriptionCheckoutDialogState extends State<SubscriptionCheckoutDialog>
 
     try {
       // 1. Create order on backend with plan_code and duration_months
+      // Backend expects plan_id as UUID; plan_code is the string identifier
+      final isUuid = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$').hasMatch(widget.plan.id);
       final orderInfo = await SubscriptionApiService.createRazorpayOrderInfo(
         amount: widget.plan.safeTotalPrice,
-        planId: widget.plan.id,
+        planId: isUuid ? widget.plan.id : null, // Only pass planId if it's a valid UUID
         planCode: widget.plan.planCode,
         durationMonths: widget.plan.durationMonths,
         outletId: widget.outletId,
@@ -132,8 +134,9 @@ class _SubscriptionCheckoutDialogState extends State<SubscriptionCheckoutDialog>
       }
 
       // 3. Register payment verification with backend
+      // Only pass planId if it's a valid UUID; backend prefers plan_code for non-UUID identifiers
       final updatedStatus = await SubscriptionApiService.verifyAndActivatePayment(
-        planId: widget.plan.id,
+        planId: isUuid ? widget.plan.id : null,
         planCode: widget.plan.planCode,
         durationMonths: widget.plan.durationMonths,
         paymentReference: paymentId,
@@ -212,11 +215,15 @@ class _SubscriptionCheckoutDialogState extends State<SubscriptionCheckoutDialog>
                         children: [
                           Row(
                             children: [
-                              Text(
-                                widget.branchName != null && widget.branchName!.isNotEmpty
-                                    ? widget.branchName!
-                                    : 'SirfBill Restaurant',
-                                style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                              Flexible(
+                                child: Text(
+                                  widget.branchName != null && widget.branchName!.isNotEmpty
+                                      ? widget.branchName!
+                                      : 'SirfBill Restaurant',
+                                  style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                               const SizedBox(width: 6),
                               const Icon(Icons.verified_rounded, color: Color(0xFF3395FF), size: 14),
@@ -233,6 +240,7 @@ class _SubscriptionCheckoutDialogState extends State<SubscriptionCheckoutDialog>
                         ],
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [

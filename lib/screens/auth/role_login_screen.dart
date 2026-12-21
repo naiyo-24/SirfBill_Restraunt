@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../services/auth_service.dart';
+import '../../services/tenant_service.dart';
 import '../../services/windows_auto_updater.dart';
 import '../../services/app_session_manager.dart';
 import 'widgets/role_login_feature_panel.dart';
 import 'widgets/role_login_form_card.dart';
 import 'widgets/branch_subscription_expired_dialog.dart';
+import 'widgets/tenant_selection_dialog.dart';
 import '../home/widgets/hardware_store_dialog.dart';
 
 class RoleLoginScreen extends ConsumerStatefulWidget {
@@ -36,8 +38,30 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         WindowsAutoUpdater.checkAndShowUpdateIfAvailable(context);
+        _checkAndInitializeTenantContext();
       }
     });
+  }
+
+  /// Check for tenant context on desktop/mobile; show dialog if missing
+  Future<void> _checkAndInitializeTenantContext() async {
+    if (kIsWeb) return; // Web extracts tenant from URL automatically in ApiClient
+
+    final hasTenant = await TenantService.hasTenantContext();
+    if (!hasTenant && mounted) {
+      final result = await TenantSelectionDialog.show(context);
+      if (result != null) {
+        // Tenant saved, user can proceed
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Tenant context saved! Please login.'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      }
+    }
   }
 
   Future<void> _manualCheckUpdate() async {
@@ -49,6 +73,16 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
       );
     } finally {
       if (mounted) setState(() => _isCheckingUpdate = false);
+    }
+  }
+
+  /// Optional: Add tenant change option in settings/menu
+  Future<void> _changeTenant() async {
+    final newTenant = await TenantSelectionDialog.show(context);
+    if (newTenant != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Tenant changed to: $newTenant')),
+      );
     }
   }
 
@@ -218,82 +252,116 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
   }
 
   Widget _buildTopBar(bool isWeb) {
-    return Container(
-      color: widget.themeColor,
-      padding: EdgeInsets.only(
-        top: MediaQuery.of(context).padding.top + 4,
-        bottom: 8,
-        left: isWeb ? 24 : 12,
-        right: isWeb ? 24 : 12,
-      ),
-      child: Row(
-        children: [
-          if (isWeb)
-            TextButton.icon(
-              onPressed: () {
-                if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                } else {
-                  context.go('/dashboard');
-                }
-              },
-              icon: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
-              label: const Text('Back', style: TextStyle(color: Colors.white)),
-            )
-          else
-            IconButton(
-              onPressed: () {
-                if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                } else {
-                  context.go('/dashboard');
-                }
-              },
-              icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
-              tooltip: 'Back',
-            ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              '${widget.roleName} Login',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: isWeb ? 16 : 15),
-              overflow: TextOverflow.ellipsis,
-              textAlign: isWeb ? TextAlign.center : TextAlign.start,
-            ),
+    return FutureBuilder<String?>(
+      future: TenantService.getTenantName(),
+      builder: (context, snapshot) {
+        final tenantName = snapshot.data;
+        return Container(
+          color: widget.themeColor,
+          padding: EdgeInsets.only(
+            top: MediaQuery.of(context).padding.top + 4,
+            bottom: 8,
+            left: isWeb ? 24 : 12,
+            right: isWeb ? 24 : 12,
           ),
-          TextButton.icon(
-            onPressed: () => HardwareStoreDialog.show(context),
-            icon: const Icon(Icons.storefront_rounded, color: Colors.white, size: 16),
-            label: Text(
-              isWeb ? 'Buy Hardware' : 'Store',
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-            ),
-            style: TextButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.18),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
+          child: Row(
+            children: [
+              if (isWeb)
+                TextButton.icon(
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    } else {
+                      context.go('/dashboard');
+                    }
+                  },
+                  icon: const Icon(Icons.arrow_back, color: Colors.white, size: 18),
+                  label: const Text('Back', style: TextStyle(color: Colors.white)),
+                )
+              else
+                IconButton(
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    } else {
+                      context.go('/dashboard');
+                    }
+                  },
+                  icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+                  tooltip: 'Back',
+                ),
+              const SizedBox(width: 4),
+              if (!kIsWeb) ...[
+                if (tenantName != null)
+                  Chip(
+                    label: Text(
+                      '📍 $tenantName',
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w500),
+                    ),
+                    backgroundColor: Colors.white.withValues(alpha: 0.2),
+                    avatar: const Icon(Icons.restaurant_menu, size: 14, color: Colors.white),
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  ),
+                const SizedBox(width: 4),
+              ],
+              Expanded(
+                child: Text(
+                  '${widget.roleName} Login',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: isWeb ? 16 : 15),
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: isWeb ? TextAlign.center : TextAlign.start,
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () => HardwareStoreDialog.show(context),
+                icon: const Icon(Icons.storefront_rounded, color: Colors.white, size: 16),
+                label: Text(
+                  isWeb ? 'Buy Hardware' : 'Store',
+                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+                style: TextButton.styleFrom(
+                  backgroundColor: Colors.white.withValues(alpha: 0.18),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+              ),
+              if (!kIsWeb) ...[
+                const SizedBox(width: 4),
+                // Tenant change button
+                TextButton.icon(
+                  onPressed: _changeTenant,
+                  icon: const Icon(Icons.business_rounded, color: Colors.white, size: 14),
+                  label: const Text(
+                    'Switch',
+                    style: TextStyle(color: Colors.white, fontSize: 12),
+                  ),
+                  style: TextButton.styleFrom(
+                    backgroundColor: Colors.white.withValues(alpha: 0.15),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                TextButton.icon(
+                  onPressed: _isCheckingUpdate ? null : _manualCheckUpdate,
+                  icon: _isCheckingUpdate
+                      ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      : const Icon(Icons.system_update_alt_rounded, color: Colors.white, size: 16),
+                  label: Text(
+                    _isCheckingUpdate ? 'Checking...' : 'Updates',
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                  ),
+                  style: TextButton.styleFrom(
+                    backgroundColor: Colors.white.withValues(alpha: 0.15),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                ),
+              ],
+            ],
           ),
-          if (!kIsWeb) ...[
-            const SizedBox(width: 8),
-            TextButton.icon(
-              onPressed: _isCheckingUpdate ? null : _manualCheckUpdate,
-              icon: _isCheckingUpdate
-                  ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Icon(Icons.system_update_alt_rounded, color: Colors.white, size: 16),
-              label: Text(
-                _isCheckingUpdate ? 'Checking...' : 'Check Updates',
-                style: const TextStyle(color: Colors.white, fontSize: 13),
-              ),
-              style: TextButton.styleFrom(
-                backgroundColor: Colors.white.withValues(alpha: 0.15),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-            ),
-          ],
-        ],
-      ),
+        );
+      },
     );
   }
 

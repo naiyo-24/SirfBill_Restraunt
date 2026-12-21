@@ -217,50 +217,63 @@ class BranchSubscriptionExpiredDialog extends StatelessWidget {
                     const SizedBox(height: 16),
 
                     // Feature highlights
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: isDark ? 0.08 : 0.05),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.2)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.workspace_premium_rounded, color: Color(0xFF10B981), size: 18),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'SirfBill Restaurant Pro • ₹299 / Month (18% GST Incl.)',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.bold,
-                                color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+                    FutureBuilder<List<SubscriptionPlanItem>>(
+                      future: SubscriptionApiService.fetchPlans(),
+                      builder: (context, snapshot) {
+                        final plan = (snapshot.hasData && snapshot.data!.isNotEmpty)
+                            ? snapshot.data!.first
+                            : kMonthlySubscriptionPlans.first;
+                        final basePriceStr = plan.safeBasePrice.toStringAsFixed(0);
+                        return Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF10B981).withValues(alpha: isDark ? 0.08 : 0.05),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.2)),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.workspace_premium_rounded, color: Color(0xFF10B981), size: 18),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      '${plan.name} • ₹$basePriceStr / ${plan.billingCycle} (18% GST Excl.)',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
+                            const SizedBox(height: 20),
 
-                    // Actions
-                    SizedBox(
-                      width: double.infinity,
-                      height: 44,
-                      child: ElevatedButton.icon(
-                        onPressed: () => _openCheckout(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF10B981),
-                          foregroundColor: Colors.white,
-                          elevation: 1,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        ),
-                        icon: const Icon(Icons.bolt_rounded, size: 18),
-                        label: const Text(
-                          'Renew Branch License Now (₹299/mo)',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-                        ),
-                      ),
+                            // Actions
+                            SizedBox(
+                              width: double.infinity,
+                              height: 44,
+                              child: ElevatedButton.icon(
+                                onPressed: () => _openCheckout(context),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF10B981),
+                                  foregroundColor: Colors.white,
+                                  elevation: 1,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                                icon: const Icon(Icons.bolt_rounded, size: 18),
+                                label: Text(
+                                  'Renew Branch License Now (₹$basePriceStr)',
+                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 10),
                     SizedBox(

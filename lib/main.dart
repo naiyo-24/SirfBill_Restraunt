@@ -6,7 +6,9 @@ import 'router/app_router.dart';
 import 'providers/theme_provider.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:window_manager/window_manager.dart';
 import 'services/auth_service.dart';
+import 'services/tenant_service.dart';
 import 'config/api_constants.dart';
 import 'widgets/app_zoom_wrapper.dart';
 import 'utils/web_platform.dart';
@@ -26,6 +28,11 @@ class AppScrollBehavior extends MaterialScrollBehavior {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
+    try {
+      await windowManager.ensureInitialized();
+    } catch (_) {}
+  }
   if (kIsWeb && kDebugMode) {
     try {
       debugDefaultTargetPlatformOverride = getSafeWebPlatform();
@@ -93,8 +100,11 @@ class _SirfBillAppState extends ConsumerState<SirfBillApp> {
       },
     );
 
-    return MaterialApp.router(
-      title: 'SirfBill Restraunt',
+    return ValueListenableBuilder<String>(
+      valueListenable: TenantService.appTitleNotifier,
+      builder: (context, appTitle, _) {
+        return MaterialApp.router(
+          title: appTitle,
       debugShowCheckedModeBanner: false,
       scrollBehavior: const AppScrollBehavior(),
       themeMode: themeMode,
@@ -122,9 +132,11 @@ class _SirfBillAppState extends ConsumerState<SirfBillApp> {
           elevation: 10,
         ),
       ),
-      routerConfig: goRouter,
-      builder: (context, child) =>
-          child != null ? AppZoomWrapper(child: child) : const SizedBox.shrink(),
+          routerConfig: goRouter,
+          builder: (context, child) =>
+              child != null ? AppZoomWrapper(child: child) : const SizedBox.shrink(),
+        );
+      },
     );
   }
 }

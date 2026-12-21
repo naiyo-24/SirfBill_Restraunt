@@ -66,6 +66,21 @@ class ApiClient {
             if (token != null && token.isNotEmpty) {
               options.headers['Authorization'] = 'Bearer $token';
             }
+
+            // Multi-tenant subdomain/identifier integration
+            // If running on web, extract subdomain (e.g. "my_restaurant" from "my_restaurant.sirfbill.com")
+            // Or fallback to stored tenant key/subdomain if set in SharedPreferences
+            if (kIsWeb) {
+              final host = Uri.base.host;
+              final parts = host.split('.');
+              if (parts.length > 2) {
+                options.headers['X-Tenant-Subdomain'] = parts[0];
+              }
+            }
+            final storedTenant = prefs.getString('tenant_subdomain');
+            if (storedTenant != null && storedTenant.isNotEmpty) {
+              options.headers['X-Tenant-Subdomain'] = storedTenant;
+            }
           }
           return handler.next(options);
         },
