@@ -9,7 +9,6 @@ import '../../services/app_session_manager.dart';
 import 'widgets/role_login_feature_panel.dart';
 import 'widgets/role_login_form_card.dart';
 import 'widgets/branch_subscription_expired_dialog.dart';
-import 'widgets/tenant_selection_dialog.dart';
 import '../home/widgets/hardware_store_dialog.dart';
 
 class RoleLoginScreen extends ConsumerStatefulWidget {
@@ -42,26 +41,6 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
     });
   }
 
-  /// Check for tenant context on desktop/mobile; show dialog if missing
-  Future<void> _checkAndInitializeTenantContext() async {
-    if (kIsWeb) return; // Web extracts tenant from URL automatically in ApiClient
-
-    final hasTenant = await TenantService.hasTenantContext();
-    if (!hasTenant && mounted) {
-      final result = await TenantSelectionDialog.show(context);
-      if (result != null) {
-        // Tenant saved, user can proceed
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Tenant context saved! Please login.'),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
-      }
-    }
-  }
 
   Future<void> _manualCheckUpdate() async {
     setState(() => _isCheckingUpdate = true);
@@ -75,15 +54,6 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
     }
   }
 
-  /// Optional: Add tenant change option in settings/menu
-  Future<void> _changeTenant() async {
-    final newTenant = await TenantSelectionDialog.show(context);
-    if (newTenant != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Tenant changed to: $newTenant')),
-      );
-    }
-  }
 
   Future<void> _login(String rawEmail, String rawPass) async {
     setState(() => _isLoading = true);
@@ -290,19 +260,6 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
                   tooltip: 'Back',
                 ),
               const SizedBox(width: 4),
-              if (!kIsWeb) ...[
-                if (tenantName != null)
-                  Chip(
-                    label: Text(
-                      '📍 $tenantName',
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w500),
-                    ),
-                    backgroundColor: Colors.white.withValues(alpha: 0.2),
-                    avatar: const Icon(Icons.restaurant_menu, size: 14, color: Colors.white),
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  ),
-                const SizedBox(width: 4),
-              ],
               Expanded(
                 child: Text(
                   '${widget.roleName} Login',
