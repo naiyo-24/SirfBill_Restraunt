@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import '../config/api_client.dart';
+import '../config/api_constants.dart';
 import 'inventory_service.dart';
 
 class ShopSettingsService {
@@ -39,7 +40,8 @@ class ShopSettingsService {
       data: formData,
     );
     if (response.statusCode == 200) {
-      return response.data['url'];
+      final url = (response.data['url'] ?? '').toString();
+      return url.startsWith('/') ? '${ApiConstants.baseUrl}$url' : url;
     } else {
       throw Exception('Failed to upload logo');
     }
@@ -54,7 +56,8 @@ class ShopSettingsService {
       data: formData,
     );
     if (response.statusCode == 200) {
-      return response.data['url'];
+      final url = (response.data['url'] ?? '').toString();
+      return url.startsWith('/') ? '${ApiConstants.baseUrl}$url' : url;
     } else {
       throw Exception('Failed to upload QR');
     }
