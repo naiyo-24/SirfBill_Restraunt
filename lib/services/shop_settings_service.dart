@@ -47,6 +47,26 @@ class ShopSettingsService {
     }
   }
 
+  static Future<String> uploadOutletLogo(
+    String outletId,
+    List<int> bytes,
+    String filename,
+  ) async {
+    FormData formData = FormData.fromMap({
+      'file': MultipartFile.fromBytes(bytes, filename: filename),
+    });
+    var response = await ApiClient().dio.post(
+      '/api/restaurant/outlets/$outletId/logo',
+      data: formData,
+    );
+    if (response.statusCode == 200) {
+      final url = (response.data['logo_url'] ?? response.data['url'] ?? '').toString();
+      return url.startsWith('/') ? '${ApiConstants.baseUrl}$url' : url;
+    } else {
+      throw Exception('Failed to upload outlet logo');
+    }
+  }
+
   static Future<String> uploadQr(List<int> bytes, String filename) async {
     FormData formData = FormData.fromMap({
       'file': MultipartFile.fromBytes(bytes, filename: filename),

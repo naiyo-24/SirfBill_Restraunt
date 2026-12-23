@@ -174,7 +174,10 @@ class _AddBranchDialogState extends State<AddBranchDialog> with SingleTickerProv
 
       setState(() => _isUploadingLogo = true);
 
-      final uploadedUrl = await ShopSettingsService.uploadLogo(fileBytes, file.name);
+      final outletId = widget.outlet?.id;
+      final uploadedUrl = (outletId != null && outletId.isNotEmpty)
+          ? await ShopSettingsService.uploadOutletLogo(outletId, fileBytes, file.name)
+          : await ShopSettingsService.uploadLogo(fileBytes, file.name);
 
       if (mounted) {
         setState(() {
