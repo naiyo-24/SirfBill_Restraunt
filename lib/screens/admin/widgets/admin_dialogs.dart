@@ -24,6 +24,8 @@ class AddBranchDialog extends StatefulWidget {
     this.existingBranch,
     required this.onSaved,
   });
+  
+    get outlet => null;
 
   @override
   State<AddBranchDialog> createState() => _AddBranchDialogState();
@@ -174,7 +176,7 @@ class _AddBranchDialogState extends State<AddBranchDialog> with SingleTickerProv
 
       setState(() => _isUploadingLogo = true);
 
-      final outletId = widget.outlet?.id;
+      final outletId = widget.existingBranch?.id;
       final uploadedUrl = (outletId != null && outletId.isNotEmpty)
           ? await ShopSettingsService.uploadOutletLogo(outletId, fileBytes, file.name)
           : await ShopSettingsService.uploadLogo(fileBytes, file.name);
