@@ -224,7 +224,6 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
     return FutureBuilder<String?>(
       future: TenantService.getTenantName(),
       builder: (context, snapshot) {
-        final tenantName = snapshot.data;
         return Container(
           color: widget.themeColor,
           padding: EdgeInsets.only(
