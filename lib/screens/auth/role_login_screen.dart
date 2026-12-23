@@ -38,7 +38,6 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         WindowsAutoUpdater.checkAndShowUpdateIfAvailable(context);
-        _checkAndInitializeTenantContext();
       }
     });
   }
@@ -326,21 +325,6 @@ class _RoleLoginScreenState extends ConsumerState<RoleLoginScreen> {
                 ),
               ),
               if (!kIsWeb) ...[
-                const SizedBox(width: 4),
-                // Tenant change button
-                TextButton.icon(
-                  onPressed: _changeTenant,
-                  icon: const Icon(Icons.business_rounded, color: Colors.white, size: 14),
-                  label: const Text(
-                    'Switch',
-                    style: TextStyle(color: Colors.white, fontSize: 12),
-                  ),
-                  style: TextButton.styleFrom(
-                    backgroundColor: Colors.white.withValues(alpha: 0.15),
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                ),
                 const SizedBox(width: 4),
                 TextButton.icon(
                   onPressed: _isCheckingUpdate ? null : _manualCheckUpdate,
