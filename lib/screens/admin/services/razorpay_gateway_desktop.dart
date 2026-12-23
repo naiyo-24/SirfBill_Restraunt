@@ -94,10 +94,9 @@ Future<Map<String, String>?> launchOfficialRazorpay({
       }
     });
 
-    // On mobile devices (Android/iOS), launch official hosted payment link for native UPI apps (GPay/PhonePe).
-    // On desktop EXE (Windows/macOS/Linux), launch local server with embedded Razorpay modal & instant auto-redirect.
-    final isMobile = Platform.isAndroid || Platform.isIOS;
-    final targetUrl = (isMobile && paymentLinkUrl != null && paymentLinkUrl.isNotEmpty)
+    // Prefer the hosted Razorpay Payment Link on both mobile and desktop (.exe)
+    // to avoid website-mismatch blocks on http://127.0.0.1:<port>.
+    final targetUrl = (paymentLinkUrl != null && paymentLinkUrl.isNotEmpty)
         ? paymentLinkUrl
         : 'http://127.0.0.1:$port/';
     await launchUrl(Uri.parse(targetUrl), mode: LaunchMode.externalApplication);
