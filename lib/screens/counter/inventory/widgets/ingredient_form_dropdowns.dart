@@ -58,7 +58,7 @@ class IngredientSupplierDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final validSupplier = suppliers.any((s) => s.id == selectedSupplier)
         ? selectedSupplier
-        : (suppliers.isNotEmpty ? suppliers.first.id : null);
+        : '';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,6 +66,7 @@ class IngredientSupplierDropdown extends StatelessWidget {
         const Text('Primary Supplier', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         DropdownButtonFormField<String>(
+          key: ValueKey('supplier_${validSupplier}_${suppliers.length}'),
           initialValue: validSupplier,
           isExpanded: true,
           decoration: InputDecoration(
@@ -73,9 +74,28 @@ class IngredientSupplierDropdown extends StatelessWidget {
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
             hintText: suppliers.isEmpty ? 'No Suppliers Added' : 'Select Supplier',
           ),
-          items: suppliers
-              .map((s) => DropdownMenuItem(value: s.id, child: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))))
-              .toList(),
+          items: [
+            const DropdownMenuItem(
+              value: '',
+              child: Text(
+                'None / Direct Kitchen',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13),
+              ),
+            ),
+            ...suppliers.map(
+              (s) => DropdownMenuItem(
+                value: s.id,
+                child: Text(
+                  s.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ),
+            ),
+          ],
           onChanged: onChanged,
         ),
       ],

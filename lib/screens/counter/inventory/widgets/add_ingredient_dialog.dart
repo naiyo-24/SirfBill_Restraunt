@@ -36,6 +36,8 @@ class _AddIngredientDialogState extends State<AddIngredientDialog> {
   bool _isPerishable = false;
   bool _userEditedSku = false;
   bool _isSaving = false;
+  bool _suppliersLoaded = false;
+  late final Future<void> _loadFuture;
 
   String _generateSku(String name, [String? categoryId]) {
     final clean = name.trim().replaceAll(RegExp(r'[^a-zA-Z0-9\s]'), '').toUpperCase();
@@ -102,7 +104,7 @@ class _AddIngredientDialogState extends State<AddIngredientDialog> {
       _nameController.addListener(_onNameChanged);
     }
 
-    _loadCategoriesAndSuppliers();
+    _loadFuture = _loadCategoriesAndSuppliers();
   }
 
   Future<void> _loadCategoriesAndSuppliers() async {
@@ -115,15 +117,25 @@ class _AddIngredientDialogState extends State<AddIngredientDialog> {
         setState(() {
           _categories = results[0] as List<IngredientCategory>;
           _suppliers = results[1] as List<Supplier>;
+          _suppliersLoaded = true;
           if (_categories.isNotEmpty && (widget.initialIngredient == null || !_categories.any((c) => c.id == _selectedCategory))) {
             _selectedCategory = _categories.first.id;
           }
-          if (_suppliers.isNotEmpty && (widget.initialIngredient == null || !_suppliers.any((s) => s.id == _selectedSupplier))) {
-            _selectedSupplier = _suppliers.first.id;
+          if (!_suppliers.any((s) => s.id == _selectedSupplier)) {
+            _selectedSupplier = '';
           }
         });
       }
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _suppliersLoaded = true;
+          if (!_suppliers.any((s) => s.id == _selectedSupplier)) {
+            _selectedSupplier = '';
+          }
+        });
+      }
+    }
   }
 
   @override
@@ -276,7 +288,7 @@ class _AddIngredientDialogState extends State<AddIngredientDialog> {
                           final suppDropdown = IngredientSupplierDropdown(
                             suppliers: _suppliers,
                             selectedSupplier: _selectedSupplier,
-                            onChanged: (v) => setState(() => _selectedSupplier = v!),
+                            onChanged: (v) => setState(() => _selectedSupplier = v ?? ''),
                           );
                           return isSmall
                               ? Column(children: [catDropdown, const SizedBox(height: 12), suppDropdown])
@@ -433,6 +445,15 @@ class _AddIngredientDialogState extends State<AddIngredientDialog> {
 
     setState(() => _isSaving = true);
     try {
+      if (!_suppliersLoaded) {
+        await _loadFuture;
+      }
+      final validSupplierId = (_suppliersLoaded &&
+              _selectedSupplier.isNotEmpty &&
+              _suppliers.any((s) => s.id == _selectedSupplier))
+          ? _selectedSupplier
+          : null;
+
       final sku = _codeController.text.trim().isNotEmpty && _codeController.text.trim() != 'ING-'
           ? _codeController.text.trim()
           : _generateSku(_nameController.text, _selectedCategory);
@@ -462,7 +483,7 @@ class _AddIngredientDialogState extends State<AddIngredientDialog> {
         'min_par_level': double.tryParse(_minParController.text) ?? 0.0,
         'ideal_par_level': double.tryParse(_idealParController.text) ?? 0.0,
         'cost_per_purchase_unit': double.tryParse(_costController.text) ?? 0.0,
-        'primary_supplier_id': _selectedSupplier.isNotEmpty ? _selectedSupplier : null,
+        'primary_supplier_id': validSupplierId,
         'storage_location': _storageController.text.trim(),
         'storage_zone': _storageController.text.trim(),
         'is_perishable': _isPerishable,
