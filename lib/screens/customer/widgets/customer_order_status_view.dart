@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../../../config/api_client.dart';
 import '../../../../models/restaurant_pos_models.dart';
 import '../../../../services/restaurant/customer_dining_service.dart';
+import '../../../../services/restaurant/restaurant_ws_service.dart';
 import '../../../../utils/restaurant_bill_pdf_generator.dart';
 import '../../../../widgets/app_toast.dart';
 import 'customer_feedback_dialog.dart';
@@ -38,9 +41,14 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
     _startStatusPolling();
   }
 
+  WebSocketChannel? _wsChannel;
+  StreamSubscription? _wsSub;
+
   @override
   void dispose() {
     _statusTimer?.cancel();
+    _wsSub?.cancel();
+    _wsChannel?.sink.close();
     super.dispose();
   }
 
@@ -48,7 +56,23 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
     final orderId = _order['id']?.toString() ?? _order['order_number']?.toString();
     if (orderId == null || orderId.isEmpty) return;
 
-    _statusTimer = Timer.periodic(const Duration(seconds: 4), (_) async {
+    try {
+      _wsChannel = RestaurantWebSocketService.connectCustomerOrder(orderId);
+      _wsSub = _wsChannel!.stream.listen((raw) {
+        if (raw is String) {
+          try {
+            final msg = jsonDecode(raw);
+            if (msg is Map && msg['status'] != null && mounted) {
+              setState(() {
+                _order = Map<String, dynamic>.from(_order)..['status'] = msg['status'].toString();
+              });
+            }
+          } catch (_) {}
+        }
+      });
+    } catch (_) {}
+
+    _statusTimer = Timer.periodic(const Duration(seconds: 60), (_) async {
       final updated = await CustomerDiningService.fetchOrderStatus(orderId);
       if (updated != null && mounted) {
         setState(() => _order = updated);

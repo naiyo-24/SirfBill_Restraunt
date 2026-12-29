@@ -7,6 +7,7 @@ import '../../../../providers/restaurant_pos_provider.dart';
 import '../../../../services/shop_service.dart';
 import '../../../../services/inventory_service.dart';
 import '../../../../services/restaurant/customer_dining_service.dart';
+import '../../../../services/restaurant/restaurant_ws_service.dart';
 import 'pos_top_bar_components.dart';
 import 'pending_qr_orders_dialog.dart';
 
@@ -37,17 +38,27 @@ class _PosTopBarState extends ConsumerState<PosTopBar> {
   int _pendingQrCount = 0;
   Timer? _qrPollingTimer;
 
+  StreamSubscription<Map<String, dynamic>>? _wsSub;
+
   @override
   void dispose() {
     _searchDebounce?.cancel();
     _qrPollingTimer?.cancel();
+    _wsSub?.cancel();
     super.dispose();
   }
 
   void _startQrPolling() {
     _checkPendingQrOrders();
+    _wsSub?.cancel();
+    _wsSub = RestaurantWebSocketService.instance.events.listen((msg) {
+      final evt = msg['event']?.toString() ?? '';
+      if (evt.startsWith('qr_order.')) {
+        _checkPendingQrOrders();
+      }
+    });
     _qrPollingTimer?.cancel();
-    _qrPollingTimer = Timer.periodic(const Duration(seconds: 6), (_) {
+    _qrPollingTimer = Timer.periodic(const Duration(seconds: 60), (_) {
       _checkPendingQrOrders();
     });
   }

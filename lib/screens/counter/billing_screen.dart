@@ -52,7 +52,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
       }
     });
     // Live table occupancy ticker - updates table occupancy timers smoothly every 15 seconds
-    _occupancyTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+    _occupancyTimer = Timer.periodic(const Duration(seconds: 60), (_) {
       if (mounted) {
         _refreshTablesSilent();
       }

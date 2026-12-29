@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/restaurant_pos_models.dart';
 import '../services/restaurant/customer_dining_service.dart';
+import '../services/restaurant/restaurant_ws_service.dart';
 import '../services/restaurant_pos_service.dart';
 import '../services/inventory_service.dart';
 import '../services/kitchen_audio_service.dart';
@@ -152,17 +153,33 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
   final Set<String> _knownTicketIds = {};
   bool _hasInitialLoaded = false;
   Timer? _pollingTimer;
+  StreamSubscription<Map<String, dynamic>>? _wsSub;
 
   @override
   KitchenDisplayState build() {
     _pollingTimer?.cancel();
-    _pollingTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+    _pollingTimer = Timer.periodic(const Duration(seconds: 60), (_) {
       loadTickets(silent: true);
     });
 
     ref.onDispose(() {
       _pollingTimer?.cancel();
+      _wsSub?.cancel();
       KitchenAudioService.stop();
+    });
+
+    _wsSub = RestaurantWebSocketService.instance.events.listen((msg) {
+      final evt = msg['event']?.toString() ?? '';
+      debugPrint('[KDS WS] Received event: $evt');
+      if (evt.startsWith('kds.') ||
+          evt == 'qr_order.confirmed' ||
+          evt == 'order.created' ||
+          evt == 'order.updated' ||
+          evt == 'order.settled' ||
+          evt == 'order.status_changed' ||
+          evt == 'order.item_voided') {
+        loadTickets(silent: true);
+      }
     });
 
     // Initial fetch from backend - default sound to false (muted) so POS billing & normal tabs never ring audio!
@@ -184,6 +201,9 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
 
     try {
       final outletId = await InventoryService.getShopId();
+      if (outletId.isNotEmpty) {
+        RestaurantWebSocketService.instance.connectOutlet(outletId);
+      }
       final backendOrders = await RestaurantPosService.fetchOrders(outletId: outletId);
       final backendTables = await RestaurantPosService.fetchTables(outletId: outletId);
       Set<String> pendingQrIds = {};
@@ -610,6 +630,9 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
           final tableLabel = ticket.tableLabel;
           if (tableLabel != null && tableLabel.isNotEmpty) {
             final outletId = await InventoryService.getShopId();
+      if (outletId.isNotEmpty) {
+        RestaurantWebSocketService.instance.connectOutlet(outletId);
+      }
             final tables = await RestaurantPosService.fetchTables(outletId: outletId);
             final match = tables.where((tbl) =>
                 tbl.id == tableLabel ||
