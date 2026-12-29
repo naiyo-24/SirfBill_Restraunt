@@ -208,7 +208,7 @@ class KitchenTimerBadge extends StatelessWidget {
     final h = (totalSecs ~/ 3600).toString().padLeft(2, '0');
     final m = ((totalSecs % 3600) ~/ 60).toString().padLeft(2, '0');
     final s = (totalSecs % 60).toString().padLeft(2, '0');
-    final hhmmss = '$h:$m:$s';
+    final hhmmss = status == KotStatus.served ? 'Served' : '$h:$m:$s';
 
     final Color badgeBg = isUrgent
         ? const Color(0xFFEF4444)
