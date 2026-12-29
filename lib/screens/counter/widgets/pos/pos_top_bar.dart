@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../providers/restaurant_pos_provider.dart';
+import '../../../../providers/restaurant_table_provider.dart';
 import '../../../../services/shop_service.dart';
 import '../../../../services/inventory_service.dart';
 import '../../../../services/restaurant/customer_dining_service.dart';
@@ -63,7 +64,9 @@ class _PosTopBarState extends ConsumerState<PosTopBar> {
           evt == 'order.settled' ||
           evt == 'order.status_changed' ||
           evt == 'kds.ticket_created') {
-        if (mounted) widget.onRefresh?.call();
+        if (mounted) {
+          ref.read(restaurantTableProvider.notifier).loadTables(silent: true);
+        }
       }
     });
     _qrPollingTimer?.cancel();

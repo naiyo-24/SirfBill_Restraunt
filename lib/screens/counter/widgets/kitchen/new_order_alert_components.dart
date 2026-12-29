@@ -177,7 +177,12 @@ class NewOrderAlertTicketMeta extends StatelessWidget {
           ),
           KitchenOrderTypeBadge(
             orderType: ticket.orderType,
-            tableLabel: ticket.tableLabel,
+            tableLabel: (ticket.floor != null &&
+                    ticket.floor!.isNotEmpty &&
+                    ticket.tableLabel != null &&
+                    ticket.tableLabel!.isNotEmpty)
+                ? '${ticket.tableLabel} · ${ticket.floor}'
+                : ticket.tableLabel,
           ),
         ],
       ),
