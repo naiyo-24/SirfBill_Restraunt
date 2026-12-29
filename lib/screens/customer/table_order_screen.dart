@@ -401,10 +401,14 @@ class _TableOrderScreenState extends State<TableOrderScreen> {
       return CustomerOrderStatusView(
         initialOrder: _activePlacedOrder!,
         tableInfo: _tableInfo ?? {},
-        onOrderMore: () => setState(() => _activePlacedOrder = null),
+        onOrderMore: () => setState(() {
+          _activePlacedOrder = null;
+          _searchQuery = '';
+        }),
         onStartNewOrder: () => setState(() {
           _activePlacedOrder = null;
           _lastOrder = null;
+          _searchQuery = '';
         }),
       );
     }

@@ -276,8 +276,7 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
               kotStatus = KotStatus.served;
               break;
             case OrderStatus.cancelled:
-              continue; // Skip cancelled orders on KDS
-          }
+              continue; }
         }
 
         // Initialize served quantities if order came from backend in served status
