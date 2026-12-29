@@ -47,7 +47,7 @@ class WaiterAppBar extends StatelessWidget implements PreferredSizeWidget {
           // 1. SirfBill Logo (Enlarged & Prominent)
           Image.asset(
             isDark ? 'assets/LOGO_DM.png' : 'assets/LOGO.png',
-            height: 52,
+            height: isVeryNarrow ? 40 : 52,
             fit: BoxFit.contain,
             errorBuilder: (_, __, ___) => const Icon(
               Icons.restaurant_rounded,
@@ -55,15 +55,17 @@ class WaiterAppBar extends StatelessWidget implements PreferredSizeWidget {
               size: 32,
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: isVeryNarrow ? 6 : 12),
 
-          // Divider
-          Container(
-            height: 28,
-            width: 1.2,
-            color: borderColor,
-          ),
-          const SizedBox(width: 12),
+          if (!isVeryNarrow) ...[
+            // Divider
+            Container(
+              height: 28,
+              width: 1.2,
+              color: borderColor,
+            ),
+            const SizedBox(width: 12),
+          ],
 
           // Waiter Module Badge & Identity
           Flexible(
