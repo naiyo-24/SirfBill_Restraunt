@@ -189,7 +189,19 @@ class RestaurantPosNotifier extends Notifier<RestaurantPosState> {
     );
   }
 
-  void loadExistingOrder(RestaurantOrder o) {}
+  void loadExistingOrder(RestaurantOrder o) {
+    state = state.copyWith(
+      orderType: o.orderType,
+      selectedTableId: o.tableId,
+      activeOrderId: () => o.id,
+      activeOrderNumber: () => o.orderNumber,
+      cart: List<PosCartItem>.from(o.items),
+      customerName: o.customerName,
+      customerPhone: o.customerPhone,
+      orderNotes: '',
+      discountPercent: o.subtotal > 0 ? (o.discount / o.subtotal) * 100.0 : 0.0,
+    );
+  }
 }
 
 final restaurantPosProvider =
