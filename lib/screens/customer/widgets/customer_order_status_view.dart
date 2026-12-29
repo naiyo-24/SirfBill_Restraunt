@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
+import '../../../../config/api_client.dart';
 import '../../../../models/restaurant_pos_models.dart';
 import '../../../../services/restaurant/customer_dining_service.dart';
 import '../../../../utils/restaurant_bill_pdf_generator.dart';
+import '../../../../widgets/app_toast.dart';
 import 'customer_feedback_dialog.dart';
 
 class CustomerOrderStatusView extends StatefulWidget {
@@ -52,6 +54,48 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
         setState(() => _order = updated);
       }
     });
+  }
+
+  bool _isCancelling = false;
+
+  Future<void> _cancelOrder() async {
+    if (_isCancelling) return;
+    final orderId = _order['id']?.toString();
+    if (orderId == null || orderId.isEmpty) return;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Cancel Order?'),
+        content: const Text('Are you sure you want to cancel this order before counter confirmation?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep Order')),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626), foregroundColor: Colors.white),
+            child: const Text('Yes, Cancel'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+
+    setState(() => _isCancelling = true);
+    try {
+      await ApiClient().dio.post('/api/restaurant/customer/orders/$orderId/cancel');
+      if (mounted) {
+        setState(() {
+          _order = Map<String, dynamic>.from(_order)..['status'] = 'CANCELLED';
+          _isCancelling = false;
+        });
+        AppToast.success(context, 'Order cancelled.');
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isCancelling = false);
+        AppToast.error(context, 'Could not cancel order (it may already be confirmed).');
+      }
+    }
   }
 
   Future<void> _downloadBillPdf() async {
@@ -318,6 +362,24 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0F172A),
                     foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (status == 'PENDING_CONFIRMATION') ...[
+              SizedBox(
+                height: 46,
+                child: OutlinedButton.icon(
+                  onPressed: _isCancelling ? null : _cancelOrder,
+                  icon: _isCancelling
+                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFDC2626)))
+                      : const Icon(Icons.cancel_outlined, size: 18),
+                  label: Text(_isCancelling ? 'Cancelling...' : 'Cancel Order', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFDC2626),
+                    side: const BorderSide(color: Color(0xFFDC2626), width: 1.2),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),

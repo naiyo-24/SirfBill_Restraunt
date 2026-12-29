@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../config/api_constants.dart';
 import '../../../../models/restaurant_pos_models.dart';
 import '../../../../services/inventory_service.dart';
+import '../../../../services/tenant_service.dart';
 import '../../../../widgets/app_toast.dart';
 
 class TableQrDialog extends StatefulWidget {
@@ -39,12 +40,29 @@ class _TableQrDialogState extends State<TableQrDialog> {
     // Use frontend web origin on web, or hosted customer menu URL on desktop (never expose backend URL)
     String defaultHost = Uri.base.scheme.startsWith('http')
         ? Uri.base.origin
-        : 'https://sirfbillrestaurant.naiyo24.com';
+        : 'https://restaurant.sirfbill.in';
     if (Uri.base.host == 'localhost' || Uri.base.host == '127.0.0.1') {
-      defaultHost = 'https://sirfbillrestaurant.naiyo24.com';
+      defaultHost = 'https://restaurant.sirfbill.in';
     }
     _hostController = TextEditingController(text: defaultHost);
     _resolveOutletId();
+    _resolveTenantHost();
+  }
+
+  Future<void> _resolveTenantHost() async {
+    final host = Uri.base.host;
+    if (Uri.base.scheme.startsWith('http') &&
+        host != 'localhost' &&
+        host != '127.0.0.1' &&
+        host != 'restaurant.sirfbill.in' &&
+        host != 'sirfbillrestaurant.naiyo24.com') {
+      return;
+    }
+    final subdomain = await TenantService.getTenantSubdomain();
+    if (mounted && subdomain != null && subdomain.isNotEmpty) {
+      _hostController.text = 'https://$subdomain.sirfbill.in';
+      setState(() {});
+    }
   }
 
   @override
