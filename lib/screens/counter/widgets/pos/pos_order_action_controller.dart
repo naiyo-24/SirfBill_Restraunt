@@ -177,6 +177,7 @@ class PosOrderActionController {
       customerName: custName,
       customerPhone: posState.customerPhone,
       orderNotes: notes,
+      status: posState.orderType == OrderType.dineIn ? null : 'HOLD',
     );
 
     if (res != null) {
@@ -350,6 +351,7 @@ class PosOrderActionController {
       customerName: custName,
       customerPhone: posState.customerPhone,
       orderNotes: notes,
+      status: posState.orderType == OrderType.dineIn ? null : 'HOLD',
     );
 
     String generatedOrderNum = '#ORD-${DateTime.now().millisecondsSinceEpoch % 10000}';

@@ -19,6 +19,7 @@ class RestaurantOrderService {
     String? orderNotes,
     String? outletId,
     String? paymentMethod,
+    String? status,
   }) async {
     try {
       final actualOutletId = (outletId != null && outletId.isNotEmpty)
@@ -46,6 +47,7 @@ class RestaurantOrderService {
         if (customerPhone != null && customerPhone.isNotEmpty) 'customer_phone': customerPhone,
         if (orderNotes != null && orderNotes.isNotEmpty) 'notes': orderNotes,
         if (paymentMethod != null && paymentMethod.isNotEmpty) 'payment_method': paymentMethod.toUpperCase(),
+        if (status != null && status.isNotEmpty) 'status': status.toUpperCase(),
         'lines': cartItems.map((cartItem) {
           return {
             'item_id': cartItem.item.id,

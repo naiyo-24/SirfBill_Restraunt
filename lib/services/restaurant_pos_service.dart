@@ -145,6 +145,7 @@ class RestaurantPosService {
     String? orderNotes,
     String? outletId,
     String? paymentMethod,
+    String? status,
   }) =>
       RestaurantOrderService.sendToKitchen(
         orderType: orderType,
@@ -155,6 +156,7 @@ class RestaurantPosService {
         orderNotes: orderNotes,
         outletId: outletId,
         paymentMethod: paymentMethod,
+        status: status,
       );
 
   static Future<Map<String, dynamic>?> fetchOrderById(String orderId) =>
