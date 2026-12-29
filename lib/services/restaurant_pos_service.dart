@@ -226,4 +226,8 @@ class RestaurantPosService {
 
   static Future<Uint8List?> fetchBackendBillPdfBytes(String orderId, {String? billPdfUrl}) =>
       RestaurantBillingService.fetchBackendBillPdfBytes(orderId, billPdfUrl: billPdfUrl);
+
+  static Future<Object?> fetchPendingQrOrders({required String outletId}) async {
+    return null;
+  }
 }

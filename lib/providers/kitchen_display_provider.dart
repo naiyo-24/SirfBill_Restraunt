@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/restaurant_pos_models.dart';
+import '../services/restaurant/customer_dining_service.dart';
 import '../services/restaurant_pos_service.dart';
 import '../services/inventory_service.dart';
 import '../services/kitchen_audio_service.dart';
@@ -185,6 +186,11 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
       final outletId = await InventoryService.getShopId();
       final backendOrders = await RestaurantPosService.fetchOrders(outletId: outletId);
       final backendTables = await RestaurantPosService.fetchTables(outletId: outletId);
+      Set<String> pendingQrIds = {};
+      try {
+        final pendingQr = await CustomerDiningService.fetchPendingQrOrders(outletId: outletId);
+        pendingQrIds = pendingQr.map((o) => o['id']?.toString() ?? '').where((id) => id.isNotEmpty).toSet();
+      } catch (_) {}
       final tableMap = {for (final t in backendTables) t.id: t};
 
       final List<KitchenTicket> mappedTickets = [];
@@ -192,6 +198,7 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
       for (int i = 0; i < backendOrders.length; i++) {
         final order = backendOrders[i];
         if (order.status == OrderStatus.cancelled) continue;
+        if (pendingQrIds.contains(order.id)) continue; // Wait for counter confirmation
 
         // Resolve table details if present
         String? resolvedTable = order.tableLabel;
