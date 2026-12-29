@@ -268,6 +268,9 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
               kotStatus = KotStatus.newOrder;
               break;
             case OrderStatus.hold:
+              if (order.orderType != OrderType.dineIn) {
+                continue; // Do not send held Takeaway/Delivery orders to KDS until paid
+              }
               kotStatus = isRecentOrder ? KotStatus.newOrder : KotStatus.served;
               break;
             case OrderStatus.completed:
@@ -371,8 +374,11 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
           }
         }
 
-        // If ticket has newly added / unprepared items, ensure its queue status is newOrder
-        if (hasAnyUnprepared && (kotStatus == KotStatus.served || hasNewItems)) {
+        // If ticket has newly added / unprepared items (and isn't already settled/served), ensure its queue status is newOrder
+        if (order.status != OrderStatus.completed &&
+            order.status != OrderStatus.served &&
+            hasAnyUnprepared &&
+            (kotStatus == KotStatus.served || hasNewItems)) {
           kotStatus = KotStatus.newOrder;
           _ticketStatusMap[order.id] = KotStatus.newOrder;
           _prepStartTimeMap.remove(order.id);
