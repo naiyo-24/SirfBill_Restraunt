@@ -381,6 +381,7 @@ class KitchenTicket {
   final KotStatus status;
   final DateTime createdAt;
   final DateTime? prepStartedAt; // Time when order was accepted/prep started
+  final DateTime? completedAt; // Time when order was marked ready/served (stops timer)
   final List<KotItem> items;
   final String? specialInstruction;
 
@@ -395,6 +396,7 @@ class KitchenTicket {
     required this.status,
     required this.createdAt,
     this.prepStartedAt,
+    this.completedAt,
     required this.items,
     this.specialInstruction,
   });
@@ -410,6 +412,7 @@ class KitchenTicket {
     KotStatus? status,
     DateTime? createdAt,
     DateTime? prepStartedAt,
+    DateTime? completedAt,
     List<KotItem>? items,
     String? specialInstruction,
   }) {
@@ -424,6 +427,7 @@ class KitchenTicket {
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       prepStartedAt: prepStartedAt ?? this.prepStartedAt,
+      completedAt: completedAt ?? this.completedAt,
       items: items ?? this.items,
       specialInstruction: specialInstruction ?? this.specialInstruction,
     );

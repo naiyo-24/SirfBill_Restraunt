@@ -169,6 +169,7 @@ class _LivePulseBadgeState extends State<LivePulseBadge>
 class KitchenTimerBadge extends StatelessWidget {
   final DateTime createdAt;
   final DateTime? prepStartedAt;
+  final DateTime? completedAt;
   final KotStatus status;
   final Color statusColor;
 
@@ -176,6 +177,7 @@ class KitchenTimerBadge extends StatelessWidget {
     super.key,
     required this.createdAt,
     this.prepStartedAt,
+    this.completedAt,
     required this.status,
     required this.statusColor,
   });
@@ -185,30 +187,38 @@ class KitchenTimerBadge extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderColor = isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0);
 
-    // If order is still 'newOrder' (not accepted yet), show queued time or 'Waiting'
+    // If order is still 'newOrder' (not accepted yet), show queued time
     final isQueued = status == KotStatus.newOrder;
+    final isStopped = status == KotStatus.ready || status == KotStatus.served;
     final timerBase = (prepStartedAt != null) ? prepStartedAt! : createdAt;
-    final now = DateTime.now();
+    final endTime = (isStopped && completedAt != null) ? completedAt! : DateTime.now();
     var since = timerBase;
-    if (since.isAfter(now)) {
-      final skew = since.difference(now).inSeconds;
+    if (since.isAfter(endTime)) {
+      final skew = since.difference(endTime).inSeconds;
       if (skew > 18000 && skew < 21600) {
         since = since.subtract(const Duration(hours: 5, minutes: 30));
       } else {
-        since = now;
+        since = endTime;
       }
     }
-    final diff = now.difference(since);
+    final diff = endTime.difference(since);
     final totalSecs = diff.inSeconds < 0 ? 0 : diff.inSeconds;
     final elapsedMins = totalSecs ~/ 60;
 
-    final isUrgent = elapsedMins >= 15 && status != KotStatus.served;
-    final isWarning = elapsedMins >= 10 && elapsedMins < 15 && status != KotStatus.served;
+    final isUrgent = elapsedMins >= 15 && !isStopped;
+    final isWarning = elapsedMins >= 10 && elapsedMins < 15 && !isStopped;
 
     final h = (totalSecs ~/ 3600).toString().padLeft(2, '0');
     final m = ((totalSecs % 3600) ~/ 60).toString().padLeft(2, '0');
     final s = (totalSecs % 60).toString().padLeft(2, '0');
-    final hhmmss = status == KotStatus.served ? 'Served' : '$h:$m:$s';
+    final String labelText;
+    if (status == KotStatus.served) {
+      labelText = 'Served';
+    } else if (status == KotStatus.ready && completedAt == null) {
+      labelText = 'Ready';
+    } else {
+      labelText = '$h:$m:$s';
+    }
 
     final Color badgeBg = isUrgent
         ? const Color(0xFFEF4444)
@@ -219,6 +229,10 @@ class KitchenTimerBadge extends StatelessWidget {
     final Color textColor = (isUrgent || isWarning)
         ? Colors.white
         : (status == KotStatus.served ? const Color(0xFF64748B) : statusColor);
+
+    final IconData badgeIcon = isStopped
+        ? Icons.check_circle_rounded
+        : (isUrgent ? Icons.warning_rounded : (isQueued ? Icons.schedule_rounded : Icons.timer_outlined));
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3.5),
@@ -234,13 +248,13 @@ class KitchenTimerBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            isUrgent ? Icons.warning_rounded : (isQueued ? Icons.schedule_rounded : Icons.timer_outlined),
+            badgeIcon,
             size: 11,
             color: textColor,
           ),
           const SizedBox(width: 3.5),
           Text(
-            hhmmss,
+            labelText,
             style: TextStyle(
               fontSize: 10.5,
               fontWeight: FontWeight.w900,

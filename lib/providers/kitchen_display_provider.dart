@@ -75,7 +75,7 @@ class KitchenDisplayState {
       }
       if (onlyDelayed) {
         final elapsedMins = DateTime.now().difference(t.createdAt).inMinutes;
-        if (elapsedMins < 15 || t.status == KotStatus.served) {
+        if (elapsedMins < 15 || t.status == KotStatus.served || t.status == KotStatus.ready) {
           return false;
         }
       }
@@ -99,7 +99,7 @@ class KitchenDisplayState {
   int get delayedCount => tickets.where((t) {
         if (!_matchesDateFilter(t.createdAt)) return false;
         final mins = DateTime.now().difference(t.createdAt).inMinutes;
-        return mins >= 15 && t.status != KotStatus.served;
+        return mins >= 15 && t.status != KotStatus.served && t.status != KotStatus.ready;
       }).length;
 
   KitchenDisplayState copyWith({
@@ -138,6 +138,8 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
   static final Map<String, KotStatus> _ticketStatusMap = {};
   // Store time when preparation was started / order accepted
   static final Map<String, DateTime> _prepStartTimeMap = {};
+  // Store time when order was marked ready/served so timer freezes
+  static final Map<String, DateTime> _completedTimeMap = {};
   // Store served quantities per item key: "${orderId}_${baseItemId}" -> quantity served
   static final Map<String, int> _servedItemQuantities = {};
   // Track total item count per order to detect running items added by waiter
@@ -212,6 +214,7 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
           _updatedOrderIds.add(order.id);
           _ticketStatusMap[order.id] = KotStatus.newOrder;
           _prepStartTimeMap.remove(order.id);
+          _completedTimeMap.remove(order.id);
         }
 
         // Map OrderStatus to KotStatus:
@@ -228,6 +231,9 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
           // Explicitly marked READY on backend (kitchen cooked it, ready for waiter to serve!)
           kotStatus = KotStatus.ready;
           _ticketStatusMap[order.id] = KotStatus.ready;
+          if (_hasInitialLoaded) {
+            _completedTimeMap.putIfAbsent(order.id, () => DateTime.now());
+          }
         } else if (_ticketStatusMap.containsKey(order.id) && !hasNewItems) {
           // Keep active status previously set locally or from incoming ticket
           kotStatus = _ticketStatusMap[order.id]!;
@@ -364,6 +370,7 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
           kotStatus = KotStatus.newOrder;
           _ticketStatusMap[order.id] = KotStatus.newOrder;
           _prepStartTimeMap.remove(order.id);
+          _completedTimeMap.remove(order.id);
         }
 
         // Server / source display
@@ -392,6 +399,7 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
             status: kotStatus,
             createdAt: order.createdAt,
             prepStartedAt: _prepStartTimeMap[order.id],
+            completedAt: _completedTimeMap[order.id],
             items: kotItems,
             specialInstruction: order.notes,
           ),
@@ -516,8 +524,9 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
       _prepStartTimeMap[ticketId] = DateTime.now();
     }
 
-    // When marking ready or served, record all items as completed and update served quantities
+    // When marking ready or served, freeze the timer and record all items as completed
     if (nextStatus == KotStatus.served || nextStatus == KotStatus.ready) {
+      _completedTimeMap.putIfAbsent(ticketId, () => DateTime.now());
       final ticket = state.tickets.where((t) => t.id == ticketId).firstOrNull;
       if (ticket != null) {
         for (final it in ticket.items) {
@@ -546,6 +555,7 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
         return t.copyWith(
           status: nextStatus,
           prepStartedAt: _prepStartTimeMap[ticketId] ?? t.prepStartedAt,
+          completedAt: _completedTimeMap[ticketId] ?? t.completedAt,
           items: updatedItems,
         );
       }
@@ -635,6 +645,7 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
   }) {
     _ticketStatusMap[orderId] = KotStatus.newOrder;
     _prepStartTimeMap.remove(orderId);
+    _completedTimeMap.remove(orderId);
     _updatedOrderIds.add(orderId);
 
     // Keep existing items marked as prepared/done
@@ -657,6 +668,7 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
   void resetTicketForNewItems(String orderId) {
     _ticketStatusMap.remove(orderId);
     _prepStartTimeMap.remove(orderId);
+    _completedTimeMap.remove(orderId);
   }
 }
 

@@ -59,7 +59,9 @@ class KitchenTicketCard extends StatelessWidget {
     }
 
     final elapsedMins = DateTime.now().difference(ticket.createdAt).inMinutes;
-    final isUrgent = elapsedMins >= 15 && ticket.status != KotStatus.served;
+    final isUrgent = elapsedMins >= 15 &&
+        ticket.status != KotStatus.served &&
+        ticket.status != KotStatus.ready;
 
     final totalItemsCount = ticket.items.length;
     final preparedItemsCount = ticket.items.where((i) => i.isPrepared).length;
@@ -153,6 +155,7 @@ class KitchenTicketCard extends StatelessWidget {
                     KitchenTimerBadge(
                       createdAt: ticket.createdAt,
                       prepStartedAt: ticket.prepStartedAt,
+                      completedAt: ticket.completedAt,
                       status: ticket.status,
                       statusColor: statusColor,
                     ),
