@@ -196,6 +196,7 @@ class RestaurantPosNotifier extends Notifier<RestaurantPosState> {
       activeOrderId: () => o.id,
       activeOrderNumber: () => o.orderNumber,
       cart: List<PosCartItem>.from(o.items),
+      initialCart: List<PosCartItem>.from(o.items),
       customerName: o.customerName,
       customerPhone: o.customerPhone,
       orderNotes: '',

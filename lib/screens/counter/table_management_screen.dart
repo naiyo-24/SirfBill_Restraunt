@@ -9,6 +9,7 @@ import 'widgets/tables/table_card.dart';
 import 'widgets/tables/table_filter_header.dart';
 import 'widgets/tables/add_table_dialog.dart';
 import 'widgets/tables/table_detail_modal.dart';
+import '../../widgets/app_skeleton.dart';
 import '../../widgets/app_toast.dart';
 
 class TableManagementScreen extends ConsumerStatefulWidget {
@@ -78,7 +79,7 @@ class _TableManagementScreenState extends ConsumerState<TableManagementScreen> {
             child: Builder(
               builder: (context) {
                 if (tableState.isLoading) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const AppSkeletonCardGrid(minCardWidth: 180, cardHeight: 130);
                 }
                 if (tables.isEmpty) {
                   return Center(

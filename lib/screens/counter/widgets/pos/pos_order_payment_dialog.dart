@@ -7,6 +7,7 @@ import '../../../../services/shop_service.dart';
 import '../../../../widgets/app_toast.dart';
 import 'pos_cash_card_note.dart';
 import 'pos_pay_chip.dart';
+import 'pos_split_payment_panel.dart';
 import 'pos_upi_qr_card.dart';
 
 /// Interactive modal for selecting payment mode.
@@ -123,8 +124,10 @@ class _PosOrderPaymentDialogState extends ConsumerState<PosOrderPaymentDialog> {
                 ),
               ),
               const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   PosPayChip(
                     title: 'UPI / QR',
@@ -132,19 +135,23 @@ class _PosOrderPaymentDialogState extends ConsumerState<PosOrderPaymentDialog> {
                     selected: _selectedMode == 'UPI / QR',
                     onTap: () => setState(() => _selectedMode = 'UPI / QR'),
                   ),
-                  const SizedBox(width: 8),
                   PosPayChip(
                     title: 'Cash',
                     icon: Icons.money_rounded,
                     selected: _selectedMode == 'Cash',
                     onTap: () => setState(() => _selectedMode = 'Cash'),
                   ),
-                  const SizedBox(width: 8),
                   PosPayChip(
                     title: 'Card',
                     icon: Icons.credit_card_rounded,
                     selected: _selectedMode == 'Card',
                     onTap: () => setState(() => _selectedMode = 'Card'),
+                  ),
+                  PosPayChip(
+                    title: 'Split',
+                    icon: Icons.call_split_rounded,
+                    selected: _selectedMode == 'Split',
+                    onTap: () => setState(() => _selectedMode = 'Split'),
                   ),
                 ],
               ),
@@ -156,6 +163,11 @@ class _PosOrderPaymentDialogState extends ConsumerState<PosOrderPaymentDialog> {
                   upiQrUrl: upiQrUrl,
                   effectiveUpi: effectiveUpi,
                   isDark: isDark,
+                )
+              else if (_selectedMode == 'Split')
+                PosSplitPaymentPanel(
+                  grandTotal: state.grandTotal,
+                  onChanged: (_) {},
                 )
               else
                 PosCashCardNote(
