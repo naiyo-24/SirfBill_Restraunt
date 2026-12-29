@@ -188,6 +188,8 @@ class RestaurantPosNotifier extends Notifier<RestaurantPosState> {
       orderNotes: clearCustomer ? '' : state.orderNotes,
     );
   }
+
+  void loadExistingOrder(RestaurantOrder o) {}
 }
 
 final restaurantPosProvider =

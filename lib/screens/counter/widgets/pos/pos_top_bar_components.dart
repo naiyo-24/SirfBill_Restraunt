@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../models/restaurant_pos_models.dart';
 import '../../../../services/shop_service.dart';
+import 'pos_held_orders_button.dart';
 
 /// 1. Outlet / Branch selector pill with popup menu.
 class PosBranchSelector extends StatelessWidget {
@@ -212,6 +213,10 @@ class PosOrderTypeSelector extends StatelessWidget {
             activeColor: const Color(0xFFF59E0B),
             isMobile: isMobile,
           ),
+          if (selectedType != OrderType.dineIn) ...[
+            SizedBox(width: isMobile ? 3 : 5),
+            PosHeldOrdersButton(isMobile: isMobile),
+          ],
         ],
       ),
     );

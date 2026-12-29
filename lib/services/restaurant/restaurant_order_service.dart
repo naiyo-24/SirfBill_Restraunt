@@ -72,8 +72,8 @@ class RestaurantOrderService {
         final orderData = res.data is Map<String, dynamic> ? res.data : <String, dynamic>{};
         final orderId = orderData['id'] ?? orderData['order_id'];
         
-        // Trigger kitchen ticket dispatch
-        if (orderId != null) {
+        // Trigger kitchen ticket dispatch (skip for held orders)
+        if (orderId != null && status?.toUpperCase() != 'HOLD') {
           try {
             await _dio.post('/api/restaurant/orders/$orderId/send-to-kitchen');
           } catch (e) {
