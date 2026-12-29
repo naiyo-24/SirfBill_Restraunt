@@ -65,11 +65,10 @@ class WaiterAppBar extends StatelessWidget implements PreferredSizeWidget {
               color: borderColor,
             ),
             const SizedBox(width: 12),
-          ],
 
-          // Waiter Module Badge & Identity
-          Flexible(
-            child: Row(
+            // Waiter Module Badge & Identity
+            Flexible(
+              child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
@@ -155,6 +154,7 @@ class WaiterAppBar extends StatelessWidget implements PreferredSizeWidget {
               ],
             ),
           ),
+          ],
         ],
       ),
       actions: [
