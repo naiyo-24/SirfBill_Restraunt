@@ -224,7 +224,12 @@ class PosOrderActionController {
       }
 
       if (context.mounted) {
-        AppToast.info(context, '$orderNum placed on Hold! Sent to Kitchen.');
+        AppToast.info(
+          context,
+          posState.orderType == OrderType.dineIn
+              ? '$orderNum placed on Hold! Sent to Kitchen.'
+              : '$orderNum placed on Hold!',
+        );
       }
     } else {
       if (context.mounted) {
