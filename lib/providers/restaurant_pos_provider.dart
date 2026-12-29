@@ -12,6 +12,7 @@ class RestaurantPosState {
   final String orderNotes;
   final double discountPercent;
   final double gstPercent;
+  final bool includeGst;
   final String? activeOrderId;
   final String? activeOrderNumber;
   final int? activeOrderVersion;
@@ -29,6 +30,7 @@ class RestaurantPosState {
     this.orderNotes = '',
     this.discountPercent = 0.0,
     this.gstPercent = 5.0,
+    this.includeGst = true,
     this.activeOrderId,
     this.activeOrderNumber,
     this.activeOrderVersion = 1,
@@ -44,7 +46,7 @@ class RestaurantPosState {
   double get discountAmount => (subtotal * discountPercent) / 100.0;
 
   double get gstAmount =>
-      ((subtotal - discountAmount) * gstPercent) / 100.0;
+      includeGst ? ((subtotal - discountAmount) * gstPercent) / 100.0 : 0.0;
 
   double get grandTotal => (subtotal - discountAmount) + gstAmount;
 
@@ -59,6 +61,7 @@ class RestaurantPosState {
     String? orderNotes,
     double? discountPercent,
     double? gstPercent,
+    bool? includeGst,
     String? Function()? activeOrderId,
     String? Function()? activeOrderNumber,
     int? activeOrderVersion,
@@ -76,6 +79,7 @@ class RestaurantPosState {
       orderNotes: orderNotes ?? this.orderNotes,
       discountPercent: discountPercent ?? this.discountPercent,
       gstPercent: gstPercent ?? this.gstPercent,
+      includeGst: includeGst ?? this.includeGst,
       activeOrderId: activeOrderId != null ? activeOrderId() : this.activeOrderId,
       activeOrderNumber: activeOrderNumber != null ? activeOrderNumber() : this.activeOrderNumber,
       activeOrderVersion: activeOrderVersion ?? this.activeOrderVersion ?? 1,
@@ -102,6 +106,7 @@ class RestaurantPosNotifier extends Notifier<RestaurantPosState> {
       state = state.copyWith(customerName: name, customerPhone: phone);
   void setOrderNotes(String notes) => state = state.copyWith(orderNotes: notes);
   void setDiscount(double discount) => state = state.copyWith(discountPercent: discount);
+  void toggleGst(bool value) => state = state.copyWith(includeGst: value);
 
   void addItem(PosMenuItem item, {String? notes, List<PosMenuItemAddon> addons = const []}) {
     if (!item.isAvailable) return;

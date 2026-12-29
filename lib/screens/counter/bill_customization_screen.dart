@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/app_skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/settings_models.dart';
@@ -390,7 +391,7 @@ class _BillCustomizationScreenState
   Widget build(BuildContext context) {
     final settingsAsync = ref.watch(settingsProvider);
     if (settingsAsync.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppSkeletonList();
     }
 
     final isDark = Theme.of(context).brightness == Brightness.dark;

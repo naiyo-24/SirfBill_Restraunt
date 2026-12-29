@@ -9,6 +9,7 @@ import 'widgets/menu/menu_item_detail_modal.dart';
 import 'widgets/menu/bulk_menu_upload_modal.dart';
 import 'widgets/pos/pos_menu_card.dart';
 import '../../utils/app_image_cache_manager.dart';
+import '../../widgets/app_skeleton.dart';
 import '../../widgets/app_toast.dart';
 
 class MenuManagementScreen extends ConsumerWidget {
@@ -63,7 +64,7 @@ class MenuManagementScreen extends ConsumerWidget {
           // 2. Responsive Items Grid / List
           Expanded(
             child: menuState.isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const AppSkeletonCardGrid()
                 : items.isEmpty
                     ? Center(
                     child: Column(

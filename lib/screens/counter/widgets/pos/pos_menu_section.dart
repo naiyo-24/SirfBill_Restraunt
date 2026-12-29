@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../widgets/app_skeleton.dart';
 import '../../../../models/restaurant_pos_models.dart';
 import 'pos_category_selector.dart';
 import 'pos_menu_grid.dart';
@@ -39,7 +40,7 @@ class PosMenuSection extends StatelessWidget {
         ),
         Expanded(
           child: isLoading
-              ? const Center(child: CircularProgressIndicator())
+              ? const AppSkeletonCardGrid(minCardWidth: 180, cardHeight: 170)
               : (catalog.isEmpty
                   ? Center(
                       child: Column(

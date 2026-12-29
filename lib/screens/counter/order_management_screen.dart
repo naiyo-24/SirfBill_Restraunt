@@ -14,6 +14,7 @@ import 'widgets/orders/order_filter_header.dart';
 import 'widgets/orders/order_report_export_helper.dart';
 import 'widgets/orders/order_detail_modal.dart';
 import 'widgets/pos/pos_bill_receipt_modal.dart';
+import '../../widgets/app_skeleton.dart';
 import '../../widgets/app_toast.dart';
 
 class OrderManagementScreen extends ConsumerWidget {
@@ -65,11 +66,8 @@ class OrderManagementScreen extends ConsumerWidget {
             child: RefreshIndicator(
               onRefresh: () => orderNotifier.loadOrders(),
               color: const Color(0xFF10B981),
-              child: orderState.isLoading && orders.isEmpty
-                  ? const Center(
-                      child:
-                          CircularProgressIndicator(color: Color(0xFF10B981)),
-                    )
+              child: orderState.isLoading
+                  ? const AppSkeletonCardGrid()
                   : orders.isEmpty
                       ? Center(
                           child: Column(

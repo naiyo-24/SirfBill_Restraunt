@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../providers/restaurant_pos_provider.dart';
 
 class PosBillSummary extends StatelessWidget {
   final double subtotal;
@@ -119,7 +121,40 @@ class PosBillSummary extends StatelessWidget {
           ],
         ),
         SizedBox(height: isCompact ? 3 : 6),
-        _buildRow('GST (${gstPercent.toStringAsFixed(0)}%)', '₹ ${gstAmount.toStringAsFixed(0)}', mutedColor, textColor),
+        Consumer(
+          builder: (context, ref, _) {
+            final includeGst = ref.watch(restaurantPosProvider).includeGst;
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: Checkbox(
+                        value: includeGst,
+                        onChanged: (v) => ref.read(restaurantPosProvider.notifier).toggleGst(v ?? true),
+                        activeColor: const Color(0xFF10B981),
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      includeGst ? 'GST (${gstPercent.toStringAsFixed(0)}%)' : 'GST (Off)',
+                      style: TextStyle(fontSize: 12, color: mutedColor),
+                    ),
+                  ],
+                ),
+                Text(
+                  '₹ ${gstAmount.toStringAsFixed(0)}',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: textColor),
+                ),
+              ],
+            );
+          },
+        ),
         Divider(height: isCompact ? 8 : 14),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
