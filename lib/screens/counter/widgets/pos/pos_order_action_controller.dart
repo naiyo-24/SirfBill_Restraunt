@@ -185,7 +185,8 @@ class PosOrderActionController {
       final kotNum = 'KOT-${orderNum.replaceAll("#", "")}';
       final tableId = posState.selectedTableId;
 
-      ref.read(kitchenDisplayProvider.notifier).addTicket(
+      if (posState.orderType == OrderType.dineIn) {
+        ref.read(kitchenDisplayProvider.notifier).addTicket(
         KitchenTicket(
           id: orderId,
           kotNumber: kotNum,
@@ -206,7 +207,8 @@ class PosOrderActionController {
           )).toList(),
           specialInstruction: notes,
         ),
-      );
+        );
+      }
 
       ref.read(restaurantOrderProvider.notifier).loadOrders();
       ref.read(restaurantTableProvider.notifier).loadTables();
@@ -379,7 +381,8 @@ class PosOrderActionController {
           notes: notes,
         ),
       );
-      ref.read(kitchenDisplayProvider.notifier).addTicket(
+      if (posState.orderType == OrderType.dineIn) {
+        ref.read(kitchenDisplayProvider.notifier).addTicket(
         KitchenTicket(
           id: orderId,
           kotNumber: generatedKotNum,
@@ -400,7 +403,8 @@ class PosOrderActionController {
           )).toList(),
           specialInstruction: notes,
         ),
-      );
+        );
+      }
     }
     ref.read(restaurantOrderProvider.notifier).loadOrders();
     ref.read(restaurantTableProvider.notifier).loadTables();
