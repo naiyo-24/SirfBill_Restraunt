@@ -56,6 +56,15 @@ class _PosTopBarState extends ConsumerState<PosTopBar> {
       if (evt.startsWith('qr_order.')) {
         _checkPendingQrOrders();
       }
+      if (evt == 'table.updated' ||
+          evt == 'table.list_changed' ||
+          evt == 'order.created' ||
+          evt == 'order.updated' ||
+          evt == 'order.settled' ||
+          evt == 'order.status_changed' ||
+          evt == 'kds.ticket_created') {
+        if (mounted) widget.onRefresh?.call();
+      }
     });
     _qrPollingTimer?.cancel();
     _qrPollingTimer = Timer.periodic(const Duration(seconds: 60), (_) {
