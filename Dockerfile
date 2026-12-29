@@ -34,5 +34,10 @@ COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
 # Copy built web app
 COPY --from=build /app/build/web /usr/share/nginx/html
 
+# Bust browser/proxy cache for bootstrap and main bundle on every image build
+RUN BUILD_ID="$(date +%s)"; \
+    sed -i "s|src=\"flutter_bootstrap.js\"|src=\"flutter_bootstrap.js?v=${BUILD_ID}\"|g" /usr/share/nginx/html/index.html; \
+    sed -i "s|\"mainJsPath\":\"main.dart.js\"|\"mainJsPath\":\"main.dart.js?v=${BUILD_ID}\"|g" /usr/share/nginx/html/flutter_bootstrap.js
+
 EXPOSE 5195
 CMD ["nginx", "-g", "daemon off;"]
