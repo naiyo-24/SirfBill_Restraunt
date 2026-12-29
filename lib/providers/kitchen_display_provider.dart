@@ -324,11 +324,15 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
         // Map line items to KotItem with granular tracking of served vs new running items
         final List<KotItem> kotItems = [];
         bool hasAnyUnprepared = false;
+        final Map<String, int> remainingServed = {};
 
         for (final it in order.items) {
           final baseId = it.item.id;
           final itemKey = '${order.id}_$baseId';
-          final servedQty = _servedItemQuantities[itemKey] ?? 0;
+          final servedQty = remainingServed.putIfAbsent(
+            baseId,
+            () => _servedItemQuantities[itemKey] ?? 0,
+          );
           final isExplicitlyToggled = _preparedItemMap[itemKey];
 
           if (kotStatus == KotStatus.served && !hasNewItems) {
@@ -364,9 +368,10 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
                 isPrepared: false,
                 isRunningItem: true,
               ));
+              remainingServed[baseId] = 0;
               hasAnyUnprepared = true;
             } else {
-              // Entire quantity was already served!
+              // Entire quantity of this line was already served
               kotItems.add(KotItem(
                 id: baseId,
                 name: it.item.name,
@@ -375,10 +380,12 @@ class KitchenDisplayNotifier extends Notifier<KitchenDisplayState> {
                 isPrepared: isExplicitlyToggled ?? true,
                 isRunningItem: false,
               ));
+              remainingServed[baseId] = servedQty - it.quantity;
             }
           } else {
             // Brand new item added to the order
-            final isPrep = isExplicitlyToggled ?? false;
+            final wasPreviouslyServed = (_servedItemQuantities[itemKey] ?? 0) > 0;
+            final isPrep = wasPreviouslyServed ? false : (isExplicitlyToggled ?? false);
             final isRunning = hasNewItems || _runningItemKeys.contains(itemKey);
             kotItems.add(KotItem(
               id: baseId,
