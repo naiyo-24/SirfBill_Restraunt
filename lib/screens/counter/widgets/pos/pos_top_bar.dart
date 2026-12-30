@@ -59,6 +59,7 @@ class _PosTopBarState extends ConsumerState<PosTopBar> {
       }
       if (evt == 'table.updated' ||
           evt == 'table.list_changed' ||
+          evt == 'qr_order.confirmed' ||
           evt == 'order.created' ||
           evt == 'order.updated' ||
           evt == 'order.settled' ||
@@ -70,7 +71,7 @@ class _PosTopBarState extends ConsumerState<PosTopBar> {
       }
     });
     _qrPollingTimer?.cancel();
-    _qrPollingTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+    _qrPollingTimer = Timer.periodic(const Duration(seconds: 8), (_) {
       _checkPendingQrOrders();
     });
   }
