@@ -58,8 +58,8 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
 
     try {
       _wsChannel = RestaurantWebSocketService.connectCustomerOrder(orderId);
-      _wsSub = _wsChannel!.stream.listen((raw) {
-        if (raw is String) {
+      _wsSub = _wsChannel!.stream.listen((raw) async {
+        if (raw is String && raw != 'pong') {
           try {
             final msg = jsonDecode(raw);
             if (msg is Map && msg['status'] != null && mounted) {
@@ -68,6 +68,10 @@ class _CustomerOrderStatusViewState extends State<CustomerOrderStatusView> {
               });
             }
           } catch (_) {}
+          final updated = await CustomerDiningService.fetchOrderStatus(orderId);
+          if (updated != null && mounted) {
+            setState(() => _order = updated);
+          }
         }
       });
     } catch (_) {}
